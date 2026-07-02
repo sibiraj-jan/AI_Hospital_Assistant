@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Emergency SOS Alert{% endblock %}
+{% block page_header %}Emergency SOS Hub{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center animate__animated animate__fadeIn">
+    <div class="col-md-8 text-center">
+        
+        <!-- CARD INFO BANNER -->
+        <div class="glass-card p-5 border-start border-4 border-danger mb-4" style="background: linear-gradient(135deg, rgba(239, 68, 68, 0.08), rgba(37, 99, 255, 0.02));">
+            <div class="d-inline-flex align-items-center justify-content-center rounded-circle bg-red-light mb-4 animate__animated animate__pulse animate__infinite" style="width: 80px; height: 80px;">
+                <i class="fas fa-triangle-exclamation fa-2x text-danger"></i>
+            </div>
+            
+            <h3 class="fw-bold text-danger mb-3">Intelligent Dispatch SOS System</h3>
+            <p class="text-secondary mx-auto mb-4" style="max-width: 580px;">
+                Our SOS algorithm dynamically tracks your exact coordinates, dispatches the closest active ambulance vehicle, estimates the route duration (ETA), and alerts the nearest hospital emergency wing to prepare for your arrival.
+            </p>
+            
+            <div class="p-3 mb-4 rounded border text-start" style="background-color: var(--hover-bg); border-color: var(--card-border); max-width:480px; margin: 0 auto;">
+                <h6 class="fw-bold text-primary"><i class="fas fa-circle-info me-2"></i>Actions triggered upon click:</h6>
+                <ul class="small text-secondary mb-0 ps-3">
+                    <li>Acquire patient GPS coordinates (latitude/longitude)</li>
+                    <li>Query available ambulance drivers within range</li>
+                    <li>SMS alerts containing GPS map link sent to driver</li>
+                    <li>Notify emergency hospital with incoming telemetry</li>
+                </ul>
+            </div>
+            
+            <!-- BIG PULSING BUTTON -->
+            <button class="btn btn-danger btn-lg px-5 py-4 fw-bold trigger-sos-btn" style="border-radius: 50px; font-size:1.4rem; border:none; box-shadow: var(--shadow-glow-red); text-transform:uppercase; letter-spacing:1px;">
+                <i class="fas fa-ambulance me-2"></i>Trigger Emergency SOS
+            </button>
+        </div>
+        
+    </div>
+</div>
+{% endblock %}

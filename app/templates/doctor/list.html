@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Doctors Registry{% endblock %}
+{% block page_header %}Specialist Doctors Registry{% endblock %}
+
+{% block content %}
+<div class="row g-4 animate__animated animate__fadeIn">
+    
+    <!-- FILTERS -->
+    <div class="col-12">
+        <div class="glass-card p-4">
+            <form method="GET" action="{{ url_for('doctor.index') }}" class="row g-3 align-items-end">
+                <div class="col-md-5">
+                    <label class="form-label small fw-semibold text-secondary">Search Specialist</label>
+                    <input type="text" class="form-control form-control-custom" name="search" placeholder="Search by name, credentials..." value="{{ request.args.get('search', '') }}">
+                </div>
+                
+                <div class="col-md-4">
+                    <label class="form-label small fw-semibold text-secondary">Department Specialization</label>
+                    <select class="form-select form-control-custom" name="specialization">
+                        <option value="">All Departments</option>
+                        {% for spec in specializations %}
+                        <option value="{{ spec }}" {% if request.args.get('specialization') == spec %}selected{% endif %}>{{ spec }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="col-md-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-teal w-100 py-2" style="background-color: var(--brand-teal); border:none; color:white; border-radius:8px;">
+                        Search
+                    </button>
+                    <a href="{{ url_for('doctor.index') }}" class="btn btn-outline-secondary w-100 py-2" style="border-radius:8px;">Reset</a>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- DOCTORS CARDS LIST -->
+    <div class="col-12">
+        <div class="row g-4">
+            {% if not doctors %}
+            <div class="col-12">
+                <div class="glass-card p-5 text-center text-secondary">
+                    <i class="fas fa-user-md fa-2x mb-3 text-secondary"></i>
+                    <p class="mb-0">No specialists found matching details.</p>
+                </div>
+            </div>
+            {% else %}
+                {% for doctor in doctors %}
+                <div class="col-md-4">
+                    <div class="glass-card p-4 h-100 d-flex flex-column">
+                        <div class="d-flex align-items-start gap-3 mb-3">
+                            <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold text-white bg-teal" style="width:50px; height:50px; background-color: var(--brand-teal); flex-shrink:0;">
+                                {{ doctor.user.name[0] | upper }}
+                            </div>
+                            <div>
+                                <h5 class="fw-bold mb-0 text-primary">Dr. {{ doctor.user.name }}</h5>
+                                <span class="badge-status badge-confirmed py-1 px-2 d-inline-block mt-1" style="font-size: 0.7rem;">{{ doctor.specialization }}</span>
+                            </div>
+                        </div>
+                        
+                        <div class="flex-grow-1">
+                            <p class="small text-secondary mb-2"><strong>Credentials:</strong> {{ doctor.qualifications }}</p>
+                            <p class="small text-secondary mb-2"><strong>Experience:</strong> {{ doctor.experience_years }} Years Practice</p>
+                            <p class="small text-secondary mb-2"><strong>Clinic/Hospital:</strong> {{ doctor.hospital.name if doctor.hospital else 'Independent Specialist' }}</p>
+                            <p class="small text-secondary mb-3"><strong>Consultation Fee:</strong> <strong class="text-teal" style="color:var(--brand-teal);">₹{{ doctor.consultation_fee }}</strong></p>
+                            
+                            <h6 class="small fw-semibold text-secondary mb-2"><i class="fas fa-clock me-1"></i>Available Days:</h6>
+                            <div class="d-flex flex-wrap gap-1">
+                                {% for day, slots in doctor.get_availability().items() %}
+                                <span class="badge bg-light text-dark px-2 py-1 small" style="border:1px solid var(--card-border);">{{ day[:3] }}</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        
+                        {% if session.get('role') in ['Patient', 'Super Admin', 'Hospital Admin', 'Receptionist'] %}
+                        <div class="mt-4 pt-3 border-top border-light d-grid">
+                            <a href="{{ url_for('appointment.book') }}?doctor_id={{ doctor.id }}" class="btn btn-teal py-2" style="background-color: var(--brand-teal); border:none; color:white; border-radius:8px;">
+                                <i class="fas fa-calendar-check me-2"></i>Book Consultation
+                            </a>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

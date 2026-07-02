@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Login{% endblock %}
+
+{% block content %}
+<div class="container-fluid min-vh-100 d-flex align-items-center justify-content-center" style="background: radial-gradient(circle at 10% 20%, rgba(13, 148, 136, 0.15) 0%, rgba(37, 99, 255, 0.05) 90.2%); padding: 40px 15px;">
+    
+    <div class="glass-card p-4 p-md-5 animate__animated animate__fadeIn" style="width: 100%; max-width: 460px; background-color: var(--sidebar-bg); border-radius:24px;">
+        <div class="text-center mb-4">
+            <div class="d-inline-flex align-items-center justify-content-center rounded-circle bg-teal-light mb-3" style="width: 64px; height: 64px;">
+                <i class="fas fa-heartbeat fa-2x" style="color: var(--brand-teal);"></i>
+            </div>
+            <h3 class="fw-bold mb-1">MediCore AI</h3>
+            <p class="text-secondary small">Intelligent Healthcare & Emergency Portal</p>
+        </div>
+        
+        <form method="POST" action="{{ url_for('auth.login') }}">
+            <div class="mb-3">
+                <label for="email" class="form-label small fw-semibold text-secondary">Email Address</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-transparent border-end-0" style="border-color: var(--card-border); color: var(--text-secondary); border-radius: 10px 0 0 10px;"><i class="fas fa-envelope"></i></span>
+                    <input type="email" class="form-control form-control-custom border-start-0" id="email" name="email" placeholder="name@hospital.com" required style="border-radius: 0 10px 10px 0;">
+                </div>
+            </div>
+            
+            <div class="mb-4">
+                <div class="d-flex justify-content-between mb-1">
+                    <label for="password" class="form-label small fw-semibold text-secondary mb-0">Password</label>
+                    <a href="{{ url_for('auth.forgot_password') }}" class="small text-decoration-none fw-medium text-teal" style="color: var(--brand-teal);">Forgot password?</a>
+                </div>
+                <div class="input-group">
+                    <span class="input-group-text bg-transparent border-end-0" style="border-color: var(--card-border); color: var(--text-secondary); border-radius: 10px 0 0 10px;"><i class="fas fa-lock"></i></span>
+                    <input type="password" class="form-control form-control-custom border-start-0" id="password" name="password" placeholder="••••••••" required style="border-radius: 0 10px 10px 0;">
+                </div>
+            </div>
+            
+            <button type="submit" class="btn btn-teal w-100 py-3 fw-bold mb-4" style="background-color: var(--brand-teal); border:none; color:white; border-radius:12px; font-size:1.05rem; box-shadow: var(--shadow-glow-teal);">
+                Sign In
+            </button>
+            
+            <div class="text-center">
+                <p class="small text-secondary mb-0">Don't have an account? <a href="{{ url_for('auth.register') }}" class="text-decoration-none fw-bold text-teal" style="color: var(--brand-teal);">Create free account</a></p>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

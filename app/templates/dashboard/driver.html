@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}Ambulance Driver Dashboard{% endblock %}
+{% block page_header %}Emergency Responder Portal{% endblock %}
+
+{% block content %}
+<div class="row g-4 animate__animated animate__fadeIn">
+    
+    <!-- STAT CARDS -->
+    <div class="col-md-3">
+        <div class="glass-card p-4 d-flex align-items-center justify-content-between">
+            <div>
+                <div class="stat-card-title">Completed Trips</div>
+                <div class="stat-card-value">{{ stats.completed_trips }}</div>
+            </div>
+            <div class="stat-icon bg-teal-light">
+                <i class="fas fa-route"></i>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="glass-card p-4 d-flex align-items-center justify-content-between">
+            <div>
+                <div class="stat-card-title">Vehicle Number</div>
+                <div class="stat-card-value fw-bold text-teal" style="font-size:1.15rem; color:var(--brand-teal); margin-top:5px;">{{ stats.vehicle_number }}</div>
+            </div>
+            <div class="stat-icon bg-blue-light">
+                <i class="fas fa-truck-medical"></i>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="glass-card p-4 d-flex align-items-center justify-content-between h-100">
+            <div>
+                <div class="stat-card-title">Duty Status</div>
+                <div class="stat-card-value" style="font-size:1.35rem; margin-top:5px;">
+                    {% if stats.current_status == 'Available' %}
+                        <span class="badge-status badge-completed">Available</span>
+                    {% elif stats.current_status == 'On_Duty' %}
+                        <span class="badge-status badge-pending">Active Job Dispatch</span>
+                    {% else %}
+                        <span class="badge-status badge-cancelled">Offline</span>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <form method="POST" action="{{ url_for('ambulance.driver_status') }}" class="d-flex gap-2">
+                <select class="form-select form-control-custom py-2" name="status" required>
+                    <option value="Available" {% if stats.current_status == 'Available' %}selected{% endif %}>Available</option>
+                    <option value="Offline" {% if stats.current_status == 'Offline' %}selected{% endif %}>Offline</option>
+                </select>
+                <button type="submit" class="btn btn-teal px-3" style="background-color: var(--brand-teal); border:none; color:white; border-radius:8px;">Update</button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- ACTIVE TRIP ALERT BANNER -->
+    <div class="col-12">
+        {% if stats.active_duty %}
+        <div class="glass-card p-4 border-start border-4 border-danger animate__animated animate__flash">
+            <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+                <div>
+                    <h5 class="fw-bold text-danger"><i class="fas fa-bell me-2"></i>🚨 ACTIVE EMERGENCY SOS ALREADY DISPATCHED!</h5>
+                    <p class="mb-1 text-primary"><strong>Pickup Location:</strong> {{ stats.active_duty.pickup_address }}</p>
+                    <p class="mb-1 text-secondary small"><strong>Patient Name:</strong> {{ stats.active_duty.patient.user.name if (stats.active_duty.patient and stats.active_duty.patient.user) else 'Incident / Guest' }} | <strong>Phone:</strong> {{ stats.active_duty.patient.user.phone if (stats.active_duty.patient and stats.active_duty.patient.user) else 'N/A' }}</p>
+                    <p class="mb-0 text-secondary small"><strong>Destination Hospital:</strong> {{ stats.active_duty.hospital.name if stats.active_duty.hospital else 'Search in progress...' }}</p>
+                </div>
+                
+                <a href="{{ url_for('ambulance.track', id=stats.active_duty.id) }}" class="btn btn-danger btn-lg px-4" style="border-radius:10px; border:none; box-shadow: var(--shadow-glow-red);">
+                    <i class="fas fa-map-location-dot me-2"></i>Open Simulation Route Map
+                </a>
+            </div>
+        </div>
+        {% else %}
+        <div class="glass-card p-5 text-center" style="background-color: var(--sidebar-bg);">
+            <div class="d-inline-flex align-items-center justify-content-center rounded-circle bg-teal-light mb-3" style="width: 56px; height: 56px;">
+                <i class="fas fa-check-circle fa-xl" style="color:var(--brand-teal);"></i>
+            </div>
+            <h5 class="fw-semibold">All quiet. No active SOS dispatches.</h5>
+            <p class="text-secondary small mb-0">Ensure vehicle status is set to 'Available' to receive dispatch alerts.</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- DRIVER JOBS HISTORY LIST -->
+    <div class="col-12">
+        <div class="glass-card p-4">
+            <h5 class="fw-bold mb-4">Driver Service Log History</h5>
+            <div class="table-responsive">
+                <table class="custom-table">
+                    <thead>
+                        <tr>
+                            <th>Job ID</th>
+                            <th>Pickup Location</th>
+                            <th>Destination Hospital</th>
+                            <th>Status</th>
+                            <th>Dispatched On</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if user.ambulance_profile.requests.count() == 0 %}
+                        <tr>
+                            <td colspan="5" class="text-center text-secondary py-4">No historical job logs found for your vehicle profile.</td>
+                        </tr>
+                        {% else %}
+                            {% for job in user.ambulance_profile.requests.order_by(AmbulanceRequest.created_at.desc()).all() %}
+                            <tr>
+                                <td>#{{ job.id }}</td>
+                                <td>{{ job.pickup_address }}</td>
+                                <td>{{ job.hospital.name if job.hospital else 'Unassigned' }}</td>
+                                <td>
+                                    {% if job.status == 'Completed' %}
+                                        <span class="badge-status badge-completed">Completed</span>
+                                    {% else %}
+                                        <span class="badge-status badge-pending">{{ job.status }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ job.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                            </tr>
+                            {% endfor %}
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

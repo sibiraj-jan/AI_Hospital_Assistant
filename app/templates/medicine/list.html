@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}Pill Reminders{% endblock %}
+{% block page_header %}Medicine Dosage Reminders{% endblock %}
+
+{% block content %}
+<div class="row g-4 animate__animated animate__fadeIn">
+    
+    <!-- HEADER CONTROLS -->
+    <div class="col-12">
+        <div class="glass-card p-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <h5 class="fw-bold mb-1">Interactive Dosage Scheduler</h5>
+                <p class="text-secondary small mb-0">Set schedules for pill notifications. Click 'Broadcast Alerts' to simulate cron trigger reminders execution.</p>
+            </div>
+            
+            <div class="d-flex gap-2">
+                <button class="btn btn-outline-teal px-3" id="broadcast-alerts-btn" style="border-radius:8px; border-color:var(--brand-teal); color:var(--brand-teal);">
+                    <i class="fas fa-tower-broadcast me-2"></i>Broadcast Alerts
+                </button>
+                
+                {% if session.get('role') in ['Patient', 'Super Admin', 'Hospital Admin'] %}
+                <a href="{{ url_for('medicine.add') }}" class="btn btn-teal px-4" style="background-color: var(--brand-teal); border:none; color:white; border-radius:8px;">
+                    <i class="fas fa-plus me-2"></i>Add Reminder
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- REMINDERS CARDS GRID -->
+    <div class="col-12">
+        <div class="row g-4">
+            {% if not reminders %}
+            <div class="col-12">
+                <div class="glass-card p-5 text-center text-secondary">
+                    <i class="fas fa-pills fa-2x mb-3 text-secondary"></i>
+                    <p class="mb-0 small">No active dosage schedules found.</p>
+                </div>
+            </div>
+            {% else %}
+                {% for rem in reminders %}
+                <div class="col-md-4">
+                    <div class="glass-card p-4 h-100 d-flex flex-column border-start border-4 {% if rem.status %}border-teal{% else %}border-secondary{% endif %}">
+                        
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div>
+                                <h5 class="fw-bold text-primary mb-1">{{ rem.medicine_name }}</h5>
+                                <span class="badge bg-light text-dark border px-2 py-1 small">{{ rem.dosage }}</span>
+                            </div>
+                            
+                            <form method="POST" action="{{ url_for('medicine.toggle', id=rem.id) }}">
+                                <button type="submit" class="btn btn-sm {% if rem.status %}btn-outline-success{% else %}btn-outline-secondary{% endif %} rounded-circle" style="width:36px; height:36px; display:flex; align-items:center; justify-content:center;" title="Play/Pause Schedule">
+                                    <i class="fas {% if rem.status %}fa-pause{% else %}fa-play{% endif %}"></i>
+                                </button>
+                            </form>
+                        </div>
+                        
+                        <div class="flex-grow-1">
+                            <p class="small text-secondary mb-2"><strong>Frequency:</strong> {{ rem.frequency }}</p>
+                            <p class="small text-secondary mb-2"><strong>Dosage Timings:</strong> 
+                                {% for time in rem.time_of_day.split(',') %}
+                                <span class="badge bg-teal-light text-teal px-2 py-1 small me-1"><i class="fas fa-clock me-1"></i>{{ time }}</span>
+                                {% endfor %}
+                            </p>
+                            <p class="small text-secondary mb-2"><strong>Duration:</strong> {{ rem.start_date }} to {{ rem.end_date }}</p>
+                            <p class="small text-secondary mb-0"><strong>Last Reminder Sent:</strong> <span class="text-primary">{% if rem.last_sent %}{{ rem.last_sent.strftime('%Y-%m-%d %H:%M') }}{% else %}Never{% endif %}</span></p>
+                            
+                            {% if session.get('role') != 'Patient' %}
+                            <p class="small text-secondary mt-2 mb-0"><strong>Patient:</strong> {{ rem.patient.user.name }}</p>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mt-4 pt-3 border-top border-light d-flex justify-content-between align-items-center">
+                            <span class="small {% if rem.status %}text-success fw-bold{% else %}text-secondary{% endif %}">
+                                <i class="fas fa-circle me-1 animate__animated animate__pulse animate__infinite"></i>{{ 'Active Scheduler' if rem.status else 'Paused' }}
+                            </span>
+                            
+                            <form method="POST" action="{{ url_for('medicine.delete', id=rem.id) }}" onsubmit="return confirm('Delete this reminder schedule?')">
+                                <button type="submit" class="btn btn-sm btn-outline-danger" style="border-radius:6px;">
+                                    <i class="fas fa-trash-can"></i>
+                                </button>
+                            </form>
+                        </div>
+                        
+                    </div>
+                </div>
+                {% endfor %}
+            {% endif %}
+        </div>
+    </div>
+    
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const btn = document.getElementById("broadcast-alerts-btn");
+    if (btn) {
+        btn.addEventListener("click", function () {
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Broadcasting...';
+            
+            fetch("/medicine/api/trigger-alerts")
+                .then(res => res.json())
+                .then(data => {
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fas fa-tower-broadcast me-2"></i>Broadcast Alerts';
+                    showToast(`Alert broadcast complete. Sent ${data.triggered_reminders} alerts. Check logs.`, "success");
+                    
+                    // Reload page after a brief moment to update timestamps
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 2000);
+                })
+                .catch(err => {
+                    console.error(err);
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fas fa-tower-broadcast me-2"></i>Broadcast Alerts';
+                    showToast("Failed to broadcast alerts.", "danger");
+                });
+        });
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Reschedule Appointment{% endblock %}
+{% block page_header %}Reschedule Appointment{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center animate__animated animate__fadeIn">
+    <div class="col-md-7">
+        <div class="glass-card p-4 p-md-5">
+            <h5 class="fw-bold mb-4"><i class="fas fa-calendar-alt me-2 text-teal"></i>Reschedule Appointment #{{ appointment.id }}</h5>
+            
+            <div class="p-3 mb-4 rounded border" style="background-color: var(--hover-bg); border-color: var(--card-border);">
+                <p class="mb-1 text-secondary small">Current Details:</p>
+                <p class="mb-1 text-primary fw-semibold">Dr. {{ appointment.doctor.user.name }} ({{ appointment.doctor.specialization }})</p>
+                <p class="mb-0 text-primary small">Date/Time: {{ appointment.appointment_date }} at {{ appointment.time_slot }}</p>
+            </div>
+            
+            <form method="POST" action="{{ url_for('appointment.reschedule', id=appointment.id) }}">
+                <div class="mb-3">
+                    <label for="appointment_date" class="form-label small fw-semibold text-secondary">Choose New Date</label>
+                    <input type="date" class="form-control form-control-custom" id="appointment_date" name="appointment_date" required min="{{ datetime_today_str() }}">
+                </div>
+                
+                <div class="mb-4">
+                    <label for="time_slot" class="form-label small fw-semibold text-secondary">Select Available Hours</label>
+                    <select class="form-select form-control-custom" id="time_slot" name="time_slot" required disabled>
+                        <option value="">Choose date first...</option>
+                    </select>
+                </div>
+                
+                <div class="d-flex gap-3">
+                    <button type="submit" class="btn btn-teal px-4" style="background-color: var(--brand-teal); border:none; color:white; border-radius:8px;">
+                        Reschedule Appointment
+                    </button>
+                    <a href="{{ url_for('appointment.history') }}" class="btn btn-outline-secondary px-4" style="border-radius:8px;">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const dateInput = document.getElementById("appointment_date");
+    const slotSelect = document.getElementById("time_slot");
+    const docId = "{{ appointment.doctor_id }}";
+    
+    let doctorSchedule = {};
+    
+    // Fetch doctor slots
+    fetch(`/doctors/api/${docId}/slots`)
+        .then(res => res.json())
+        .then(data => {
+            doctorSchedule = data;
+            if (dateInput.value) populateSlots();
+        })
+        .catch(err => console.error("Error loading doctor schedule:", err));
+        
+    function populateSlots() {
+        const dateVal = dateInput.value;
+        if (!dateVal || Object.keys(doctorSchedule).length === 0) {
+            slotSelect.disabled = true;
+            slotSelect.innerHTML = '<option value="">Choose date first...</option>';
+            return;
+        }
+        
+        const dateObj = new Date(dateVal);
+        const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+        const dayOfWeek = days[dateObj.getDay()];
+        
+        const availableSlots = doctorSchedule[dayOfWeek] || [];
+        
+        if (availableSlots.length === 0) {
+            slotSelect.disabled = true;
+            slotSelect.innerHTML = `<option value="">Dr. is not available on ${dayOfWeek}s</option>`;
+        } else {
+            slotSelect.disabled = false;
+            let optionsHtml = '<option value="">Choose an available timeslot...</option>';
+            availableSlots.forEach(slot => {
+                optionsHtml += `<option value="${slot}">${slot}</option>`;
+            });
+            slotSelect.innerHTML = optionsHtml;
+        }
+    }
+    
+    dateInput.addEventListener("change", populateSlots);
+});
+</script>
+{% endblock %}

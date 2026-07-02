@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Register Patient{% endblock %}
+{% block page_header %}Add Patient Profile{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center animate__animated animate__fadeIn">
+    <div class="col-md-8">
+        <div class="glass-card p-4 p-md-5">
+            <h5 class="fw-bold mb-4"><i class="fas fa-user-plus me-2 text-teal"></i>Patient Profile Details</h5>
+            
+            <form method="POST" action="{{ url_for('patient.add') }}">
+                <div class="row g-3">
+                    
+                    <!-- Basic User Accounts details -->
+                    <div class="col-md-6">
+                        <label for="name" class="form-label small fw-semibold text-secondary">Full Name</label>
+                        <input type="text" class="form-control form-control-custom" id="name" name="name" placeholder="John Doe" required>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <label for="email" class="form-label small fw-semibold text-secondary">Email Address</label>
+                        <input type="email" class="form-control form-control-custom" id="email" name="email" placeholder="john@example.com" required>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <label for="phone" class="form-label small fw-semibold text-secondary">Phone Number</label>
+                        <input type="tel" class="form-control form-control-custom" id="phone" name="phone" placeholder="+91 9876543210" required>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <label for="password" class="form-label small fw-semibold text-secondary">Default Portal Password</label>
+                        <input type="text" class="form-control form-control-custom" id="password" name="password" value="Medicore@123" required>
+                        <div class="form-text small text-secondary">Patient can change password upon initial login.</div>
+                    </div>
+                    
+                    <!-- Clinical attributes -->
+                    <div class="col-md-4">
+                        <label for="blood_group" class="form-label small fw-semibold text-secondary">Blood Group</label>
+                        <select class="form-select form-control-custom" id="blood_group" name="blood_group">
+                            <option value="O+">O Positive (O+)</option>
+                            <option value="O-">O Negative (O-)</option>
+                            <option value="A+">A Positive (A+)</option>
+                            <option value="A-">A Negative (A-)</option>
+                            <option value="B+">B Positive (B+)</option>
+                            <option value="B-">B Negative (B-)</option>
+                            <option value="AB+">AB Positive (AB+)</option>
+                            <option value="AB-">AB Negative (AB-)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <label for="bmi" class="form-label small fw-semibold text-secondary">Initial BMI Index</label>
+                        <input type="number" step="0.1" class="form-control form-control-custom" id="bmi" name="bmi" placeholder="22.5">
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <label for="chronic_diseases" class="form-label small fw-semibold text-secondary">Chronic Conditions</label>
+                        <input type="text" class="form-control form-control-custom" id="chronic_diseases" name="chronic_diseases" placeholder="e.g. Asthma, Hypertension">
+                    </div>
+                    
+                    <div class="col-12">
+                        <label for="allergies" class="form-label small fw-semibold text-secondary">Drug / Food Allergies</label>
+                        <input type="text" class="form-control form-control-custom" id="allergies" name="allergies" placeholder="e.g. Penicillin, Peanuts">
+                    </div>
+                    
+                    <div class="col-12">
+                        <label for="medical_history" class="form-label small fw-semibold text-secondary">Clinical Medical History Notes</label>
+                        <textarea class="form-control form-control-custom" id="medical_history" name="medical_history" rows="4" placeholder="Log any past surgical operations, hospital stays, or diagnostic summaries here..."></textarea>
+                    </div>
+                </div>
+                
+                <div class="d-flex gap-3 mt-4">
+                    <button type="submit" class="btn btn-teal px-4" style="background-color: var(--brand-teal); border:none; color:white; border-radius:8px;">
+                        Save Patient
+                    </button>
+                    <a href="{{ url_for('patient.index') }}" class="btn btn-outline-secondary px-4" style="border-radius:8px;">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

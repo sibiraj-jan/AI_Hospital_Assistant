@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% block title %}Patient Dashboard{% endblock %}
+{% block page_header %}Patient Health Portal{% endblock %}
+
+{% block content %}
+<div class="row g-4 animate__animated animate__fadeIn">
+    
+    <!-- STAT CARDS -->
+    <div class="col-md-3">
+        <div class="glass-card p-4 d-flex align-items-center justify-content-between">
+            <div>
+                <div class="stat-card-title">Appointments</div>
+                <div class="stat-card-value">{{ stats.my_appointments }}</div>
+            </div>
+            <div class="stat-icon bg-blue-light">
+                <i class="fas fa-calendar-alt"></i>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="glass-card p-4 d-flex align-items-center justify-content-between">
+            <div>
+                <div class="stat-card-title">Active Pill Reminders</div>
+                <div class="stat-card-value">{{ stats.my_reminders }}</div>
+            </div>
+            <div class="stat-icon bg-teal-light">
+                <i class="fas fa-clock"></i>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="glass-card p-4 d-flex align-items-center justify-content-between">
+            <div>
+                <div class="stat-card-title">AI Diagnoses Logs</div>
+                <div class="stat-card-value">{{ stats.my_diagnoses }}</div>
+            </div>
+            <div class="stat-icon bg-amber-light">
+                <i class="fas fa-brain"></i>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="glass-card p-4 d-flex align-items-center justify-content-between">
+            <div>
+                <div class="stat-card-title">Active Emergency SOS</div>
+                <div class="stat-card-value">{{ stats.active_sos }}</div>
+            </div>
+            <div class="stat-icon bg-red-light">
+                <i class="fas fa-ambulance"></i>
+            </div>
+        </div>
+    </div>
+    
+    <!-- EMERGENCY SOS TRIGGER BANNER -->
+    <div class="col-12">
+        <div class="glass-card p-4 p-md-5 text-center border-start border-4 border-danger animate__animated animate__pulse animate__infinite animate__slower" style="background: linear-gradient(135deg, rgba(239, 68, 68, 0.08), rgba(37, 99, 255, 0.02));">
+            <h4 class="fw-bold text-danger mb-2"><i class="fas fa-triangle-exclamation me-2"></i>Critical Medical Emergency?</h4>
+            <p class="text-secondary mb-4 mx-auto" style="max-width: 600px;">Click the button below to immediately broadcast your GPS location to our central ambulance dispatcher. The nearest available paramedic vehicle will be routed to your coordinates instantly.</p>
+            <button class="btn btn-danger btn-lg px-5 py-3 fw-bold trigger-sos-btn" style="border-radius: 50px; box-shadow: var(--shadow-glow-red); border:none; text-transform:uppercase; letter-spacing:1px;">
+                <i class="fas fa-ambulance me-2"></i>Request Emergency SOS
+            </button>
+        </div>
+    </div>
+
+    <!-- QUICK OPERATIONS -->
+    <div class="col-md-6">
+        <div class="glass-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold mb-0">My Clinical Profile Vitals</h5>
+                <a href="{{ url_for('patient.edit', id=user.patient_profile.id) }}" class="btn btn-sm btn-outline-teal" style="border-radius:8px; border-color:var(--brand-teal); color:var(--brand-teal);"><i class="fas fa-edit me-1"></i>Edit</a>
+            </div>
+            
+            <div class="row g-3">
+                <div class="col-6">
+                    <div class="p-3 rounded" style="background-color: var(--hover-bg);">
+                        <small class="text-secondary d-block mb-1">Blood Group</small>
+                        <strong class="fs-5 text-primary">{{ user.patient_profile.blood_group or 'Not Set' }}</strong>
+                    </div>
+                </div>
+                
+                <div class="col-6">
+                    <div class="p-3 rounded" style="background-color: var(--hover-bg);">
+                        <small class="text-secondary d-block mb-1">Current Body BMI</small>
+                        <strong class="fs-5 text-primary">{{ user.patient_profile.bmi or 'Not Computed' }}</strong>
+                    </div>
+                </div>
+                
+                <div class="col-12">
+                    <div class="p-3 rounded" style="background-color: var(--hover-bg);">
+                        <small class="text-secondary d-block mb-1">Allergies & Drug Reactions</small>
+                        <span class="text-danger fw-semibold">{{ user.patient_profile.allergies or 'None Documented' }}</span>
+                    </div>
+                </div>
+                
+                <div class="col-12">
+                    <div class="p-3 rounded" style="background-color: var(--hover-bg);">
+                        <small class="text-secondary d-block mb-1">Chronic Medical Diseases</small>
+                        <span class="text-primary fw-semibold">{{ user.patient_profile.chronic_diseases or 'No history logged' }}</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-4 d-grid gap-2">
+                <a href="{{ url_for('patient.medical_history', id=user.patient_profile.id) }}" class="btn btn-teal py-2" style="background-color: var(--brand-teal); border:none; color:white; border-radius:8px;">
+                    <i class="fas fa-file-invoice-dollar me-2"></i>View Complete Medical Records
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="glass-card p-4 h-100">
+            <h5 class="fw-bold mb-3">Health & AI Diagnostic Services</h5>
+            <p class="text-secondary small">Access our artificial intelligence medical checking modules. Input your symptoms for algorithmic diagnosis recommendations or query our Gemini assistant chatbot.</p>
+            
+            <div class="d-flex flex-column gap-3 mt-4">
+                <div class="p-3 rounded border d-flex gap-3 align-items-start" style="border-color: var(--card-border); background-color: var(--hover-bg);">
+                    <div class="p-2 bg-teal-light rounded"><i class="fas fa-brain fa-lg"></i></div>
+                    <div>
+                        <h6 class="fw-bold mb-1"><a href="{{ url_for('ai.symptom_checker') }}" class="text-decoration-none text-primary">AI Symptom Checker</a></h6>
+                        <small class="text-secondary d-block">Log current symptoms for scikit-learn random forest disease evaluations.</small>
+                    </div>
+                </div>
+                
+                <div class="p-3 rounded border d-flex gap-3 align-items-start" style="border-color: var(--card-border); background-color: var(--hover-bg);">
+                    <div class="p-2 bg-blue-light rounded"><i class="fas fa-robot fa-lg"></i></div>
+                    <div>
+                        <h6 class="fw-bold mb-1"><a href="#" id="trigger-chat-link" class="text-decoration-none text-primary">Google Gemini Chatbot</a></h6>
+                        <small class="text-secondary d-block">Ask medical advisories and search details using LLM interactions.</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const link = document.getElementById("trigger-chat-link");
+    const drawer = document.getElementById("chatbot-box");
+    if (link && drawer) {
+        link.addEventListener("click", function (e) {
+            e.preventDefault();
+            drawer.classList.add("active");
+        });
+    }
+});
+</script>
+{% endblock %}

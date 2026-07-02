@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+
+{% block content %}
+<div class="container-fluid min-vh-100 d-flex align-items-center justify-content-center" style="background: radial-gradient(circle at 10% 20%, rgba(13, 148, 136, 0.15) 0%, rgba(37, 99, 255, 0.05) 90.2%); padding: 40px 15px;">
+    
+    <div class="glass-card p-4 p-md-5 animate__animated animate__fadeIn" style="width: 100%; max-width: 580px; background-color: var(--sidebar-bg); border-radius:24px;">
+        <div class="text-center mb-4">
+            <h3 class="fw-bold mb-1">Create Account</h3>
+            <p class="text-secondary small">Join MediCore AI healthcare platform</p>
+        </div>
+        
+        <form method="POST" action="{{ url_for('auth.register') }}">
+            <div class="row g-3">
+                
+                <!-- Common Fields -->
+                <div class="col-md-6">
+                    <label for="name" class="form-label small fw-semibold text-secondary">Full Name</label>
+                    <input type="text" class="form-control form-control-custom" id="name" name="name" placeholder="John Doe" required>
+                </div>
+                
+                <div class="col-md-6">
+                    <label for="email" class="form-label small fw-semibold text-secondary">Email Address</label>
+                    <input type="email" class="form-control form-control-custom" id="email" name="email" placeholder="john@example.com" required>
+                </div>
+                
+                <div class="col-md-6">
+                    <label for="phone" class="form-label small fw-semibold text-secondary">Phone Number</label>
+                    <input type="tel" class="form-control form-control-custom" id="phone" name="phone" placeholder="+91 9876543210" required>
+                </div>
+                
+                <div class="col-md-6">
+                    <label for="password" class="form-label small fw-semibold text-secondary">Password</label>
+                    <input type="password" class="form-control form-control-custom" id="password" name="password" placeholder="••••••••" required>
+                </div>
+                
+                <div class="col-12">
+                    <label for="role" class="form-label small fw-semibold text-secondary">I want to register as a</label>
+                    <select class="form-select form-control-custom" id="role" name="role" required>
+                        <option value="Patient">Patient / User</option>
+                        <option value="Doctor">Medical Practitioner (Doctor)</option>
+                        <option value="Ambulance Driver">Ambulance Driver / First Responder</option>
+                    </select>
+                </div>
+                
+                <!-- DYNAMIC ROLE-BASED PROFILE FIELDS -->
+                
+                <!-- Patient Extra Fields -->
+                <div class="col-12 role-extra-field" id="extra-patient">
+                    <div class="p-3 rounded border" style="border-color: var(--card-border); background-color: var(--hover-bg);">
+                        <label for="blood_group" class="form-label small fw-semibold text-secondary">Blood Group</label>
+                        <select class="form-select form-control-custom" id="blood_group" name="blood_group">
+                            <option value="O+">O Positive (O+)</option>
+                            <option value="O-">O Negative (O-)</option>
+                            <option value="A+">A Positive (A+)</option>
+                            <option value="A-">A Negative (A-)</option>
+                            <option value="B+">B Positive (B+)</option>
+                            <option value="B-">B Negative (B-)</option>
+                            <option value="AB+">AB Positive (AB+)</option>
+                            <option value="AB-">AB Negative (AB-)</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- Doctor Extra Fields -->
+                <div class="col-12 role-extra-field d-none" id="extra-doctor">
+                    <div class="p-3 rounded border" style="border-color: var(--card-border); background-color: var(--hover-bg);">
+                        <h6 class="fw-bold text-teal mb-3" style="color:var(--brand-teal);"><i class="fas fa-user-md me-2"></i>Medical Practice Profile</h6>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="specialization" class="form-label small fw-semibold text-secondary">Specialization</label>
+                                <input type="text" class="form-control form-control-custom" id="specialization" name="specialization" placeholder="e.g. Cardiology, Pulmonology">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="qualifications" class="form-label small fw-semibold text-secondary">Qualifications</label>
+                                <input type="text" class="form-control form-control-custom" id="qualifications" name="qualifications" placeholder="e.g. MBBS, MD">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="experience" class="form-label small fw-semibold text-secondary">Experience (Years)</label>
+                                <input type="number" class="form-control form-control-custom" id="experience" name="experience" min="0" value="5">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="consultation_fee" class="form-label small fw-semibold text-secondary">Consultation Fee (₹)</label>
+                                <input type="number" class="form-control form-control-custom" id="consultation_fee" name="consultation_fee" min="0" value="500">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Ambulance Driver Extra Fields -->
+                <div class="col-12 role-extra-field d-none" id="extra-driver">
+                    <div class="p-3 rounded border" style="border-color: var(--card-border); background-color: var(--hover-bg);">
+                        <label for="vehicle_number" class="form-label small fw-semibold text-secondary">Vehicle Number Plate</label>
+                        <input type="text" class="form-control form-control-custom" id="vehicle_number" name="vehicle_number" placeholder="e.g. MH-12-XX-0000">
+                    </div>
+                </div>
+                
+            </div>
+            
+            <button type="submit" class="btn btn-teal w-100 py-3 fw-bold mt-4 mb-3" style="background-color: var(--brand-teal); border:none; color:white; border-radius:12px; font-size:1.05rem; box-shadow: var(--shadow-glow-teal);">
+                Register Account
+            </button>
+            
+            <div class="text-center">
+                <p class="small text-secondary mb-0">Already have an account? <a href="{{ url_for('auth.login') }}" class="text-decoration-none fw-bold text-teal" style="color: var(--brand-teal);">Login here</a></p>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const roleSelect = document.getElementById("role");
+    const extras = {
+        Patient: document.getElementById("extra-patient"),
+        Doctor: document.getElementById("extra-doctor"),
+        "Ambulance Driver": document.getElementById("extra-driver")
+    };
+    
+    roleSelect.addEventListener("change", function () {
+        const val = roleSelect.value;
+        // Hide all extra sections
+        Object.values(extras).forEach(div => div.classList.add("d-none"));
+        // Show target section
+        if (extras[val]) {
+            extras[val].classList.remove("d-none");
+        }
+    });
+});
+</script>
+{% endblock %}

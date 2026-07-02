@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Verify Appointment Check-in{% endblock %}
+{% block page_header %}Check-in Desk Verification{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center animate__animated animate__fadeIn">
+    <div class="col-md-7">
+        <div class="glass-card p-4 p-md-5">
+            <h5 class="fw-bold mb-4 text-teal" style="color:var(--brand-teal);"><i class="fas fa-qrcode me-2"></i>Verify Desk Check-in Ticket</h5>
+            
+            <div class="d-flex flex-column gap-3 mb-4">
+                <div class="p-3 rounded bg-hover" style="background-color: var(--hover-bg);">
+                    <small class="text-secondary d-block mb-1">Appointment Reference ID</small>
+                    <strong class="fs-5 text-primary">#{{ appointment.id }}</strong>
+                </div>
+                
+                <div class="p-3 rounded bg-hover" style="background-color: var(--hover-bg);">
+                    <small class="text-secondary d-block mb-1">Patient Details</small>
+                    <strong class="fs-6 text-primary">{{ appointment.patient.user.name }}</strong>
+                    <p class="mb-0 text-secondary small">Email: {{ appointment.patient.user.email }} | Phone: {{ appointment.patient.user.phone }}</p>
+                </div>
+                
+                <div class="p-3 rounded bg-hover" style="background-color: var(--hover-bg);">
+                    <small class="text-secondary d-block mb-1">Specialist Consultation</small>
+                    <strong class="fs-6 text-primary">Dr. {{ appointment.doctor.user.name }}</strong>
+                    <p class="mb-0 text-secondary small">Department: {{ appointment.doctor.specialization }} | Consultation Fee: ₹{{ appointment.doctor.consultation_fee }}</p>
+                </div>
+                
+                <div class="p-3 rounded bg-hover" style="background-color: var(--hover-bg);">
+                    <small class="text-secondary d-block mb-1">Date & Time Slot</small>
+                    <strong class="text-primary fs-6">{{ appointment.appointment_date }} at {{ appointment.time_slot }}</strong>
+                </div>
+                
+                <div class="p-3 rounded bg-hover d-flex justify-content-between align-items-center" style="background-color: var(--hover-bg);">
+                    <div>
+                        <small class="text-secondary d-block mb-1">Current Ticket Status</small>
+                        <strong class="text-primary">{{ appointment.status }}</strong>
+                    </div>
+                    <span class="badge {{ 'bg-success' if appointment.is_paid else 'bg-warning' }} px-3 py-2 fs-6">
+                        {{ 'Paid' if appointment.is_paid else 'Unpaid' }}
+                    </span>
+                </div>
+            </div>
+            
+            <div class="d-flex gap-3">
+                {% if appointment.status == 'Pending' or appointment.status == 'Confirmed' %}
+                <form method="POST" action="{{ url_for('appointment.verify', id=appointment.id) }}" class="w-100">
+                    <input type="hidden" name="action" value="checkin">
+                    <button type="submit" class="btn btn-teal w-100 py-3 fw-bold" style="background-color: var(--brand-teal); border:none; color:white; border-radius:10px;">
+                        <i class="fas fa-check-double me-2"></i>Confirm Check-in at Desk
+                    </button>
+                </form>
+                {% endif %}
+                
+                {% if appointment.status == 'Confirmed' %}
+                <form method="POST" action="{{ url_for('appointment.verify', id=appointment.id) }}" class="w-100">
+                    <input type="hidden" name="action" value="complete">
+                    <button type="submit" class="btn btn-teal w-100 py-3 fw-bold text-white" style="background-color: var(--brand-blue); border:none; border-radius:10px;">
+                        <i class="fas fa-check-circle me-2"></i>Mark Consultation Completed
+                    </button>
+                </form>
+                {% endif %}
+            </div>
+            
+            <div class="mt-4 text-center">
+                <a href="{{ url_for('appointment.history') }}" class="text-decoration-none small text-teal fw-bold" style="color:var(--brand-teal);"><i class="fas fa-arrow-left me-2"></i>Back to Ledger</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

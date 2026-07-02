@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% block title %}Appointments History{% endblock %}
+{% block page_header %}Appointments Ledger{% endblock %}
+
+{% block content %}
+<div class="row g-4 animate__animated animate__fadeIn">
+    
+    <div class="col-12">
+        <div class="glass-card p-4">
+            <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+                <h5 class="fw-bold mb-0">Booked Schedules</h5>
+                {% if session.get('role') in ['Patient', 'Super Admin', 'Hospital Admin', 'Receptionist'] %}
+                <a href="{{ url_for('appointment.book') }}" class="btn btn-teal px-4" style="background-color: var(--brand-teal); border:none; color:white; border-radius:8px;">
+                    <i class="fas fa-calendar-plus me-2"></i>Book New Slot
+                </a>
+                {% endif %}
+            </div>
+            
+            <div class="table-responsive">
+                <table class="custom-table">
+                    <thead>
+                        <tr>
+                            <th>{% if session.get('role') == 'Patient' %}Doctor Specialist{% else %}Patient details{% endif %}</th>
+                            <th>Date</th>
+                            <th>Time Slot</th>
+                            <th>Status Status</th>
+                            <th>Payment Billing</th>
+                            <th>Actions & Tickets</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if not appointments %}
+                        <tr>
+                            <td colspan="6" class="text-center text-secondary py-4">No appointments found in your profile logs.</td>
+                        </tr>
+                        {% else %}
+                            {% for appt in appointments %}
+                            <tr>
+                                <td>
+                                    {% if session.get('role') == 'Patient' %}
+                                        <div class="fw-bold">Dr. {{ appt.doctor.user.name }}</div>
+                                        <small class="text-secondary">{{ appt.doctor.specialization }} (₹{{ appt.doctor.consultation_fee }})</small>
+                                    {% else %}
+                                        <div class="fw-bold">{{ appt.patient.user.name }}</div>
+                                        <small class="text-secondary">Phone: {{ appt.patient.user.phone }}</small>
+                                    {% endif %}
+                                </td>
+                                <td>{{ appt.appointment_date.strftime('%Y-%m-%d') }}</td>
+                                <td>{{ appt.time_slot }}</td>
+                                <td>
+                                    {% if appt.status == 'Pending' %}
+                                        <span class="badge-status badge-pending">Pending</span>
+                                    {% elif appt.status == 'Confirmed' %}
+                                        <span class="badge-status badge-confirmed">Confirmed</span>
+                                    {% elif appt.status == 'Completed' %}
+                                        <span class="badge-status badge-completed">Completed</span>
+                                    {% else %}
+                                        <span class="badge-status badge-cancelled">Cancelled</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if appt.is_paid %}
+                                        <span class="badge bg-success px-2 py-1">Paid</span>
+                                    {% else %}
+                                        <span class="badge bg-warning text-dark px-2 py-1">Unpaid</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="d-flex gap-2 flex-wrap">
+                                        
+                                        <!-- Actions for Patients -->
+                                        {% if session.get('role') == 'Patient' %}
+                                            {% if appt.status == 'Pending' and not appt.is_paid %}
+                                                <a href="{{ url_for('appointment.checkout', id=appt.id) }}" class="btn btn-sm btn-teal text-white" style="background-color: var(--brand-teal); border:none;">
+                                                    Pay ₹{{ appt.doctor.consultation_fee }}
+                                                </a>
+                                            {% endif %}
+                                            
+                                            {% if appt.status == 'Confirmed' %}
+                                                <a href="{{ url_for('appointment.download_ticket', id=appt.id) }}" class="btn btn-sm btn-outline-teal" style="border-radius:6px; border-color:var(--brand-teal); color:var(--brand-teal);" title="Download QR Pass">
+                                                    <i class="fas fa-qrcode"></i> QR Ticket
+                                                </a>
+                                                <a href="{{ url_for('appointment.reschedule', id=appt.id) }}" class="btn btn-sm btn-outline-secondary" style="border-radius:6px;">Reschedule</a>
+                                            {% endif %}
+                                            
+                                            {% if appt.status in ['Pending', 'Confirmed'] %}
+                                                <form method="POST" action="{{ url_for('appointment.cancel', id=appt.id) }}" onsubmit="return confirm('Cancel this appointment slot?')">
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger" style="border-radius:6px;">Cancel</button>
+                                                </form>
+                                            {% endif %}
+                                            
+                                            {% if appt.status == 'Completed' and not appt.review %}
+                                                <!-- Review trigger button -->
+                                                <button class="btn btn-sm btn-outline-amber" style="border-radius:6px; border-color:#f59e0b; color:#f59e0b;" type="button" data-bs-toggle="collapse" data-bs-target="#review-form-{{ appt.id }}">
+                                                    Leave Feedback
+                                                </button>
+                                            {% endif %}
+                                        
+                                        <!-- Actions for Desk/Admins -->
+                                        {% else %}
+                                            {% if appt.status == 'Confirmed' %}
+                                                <a href="{{ url_for('appointment.verify', id=appt.id) }}" class="btn btn-sm btn-teal text-white" style="background-color: var(--brand-teal); border:none; border-radius:6px;">
+                                                    <i class="fas fa-check"></i> Check-in Desk
+                                                </a>
+                                            {% endif %}
+                                        {% endif %}
+                                        
+                                    </div>
+                                    
+                                    <!-- Collapsible Review Form -->
+                                    {% if session.get('role') == 'Patient' and appt.status == 'Completed' and not appt.review %}
+                                    <div class="collapse mt-2" id="review-form-{{ appt.id }}">
+                                        <div class="p-3 border rounded bg-light" style="max-width:320px;">
+                                            <form method="POST" action="{{ url_for('appointment.review', id=appt.id) }}">
+                                                <div class="mb-2">
+                                                    <label class="form-label small fw-semibold text-secondary mb-1">Doctor Rating</label>
+                                                    <select class="form-select form-control-custom py-1" name="rating" required>
+                                                        <option value="5">⭐⭐⭐⭐⭐ (5/5)</option>
+                                                        <option value="4">⭐⭐⭐⭐ (4/5)</option>
+                                                        <option value="3">⭐⭐⭐ (3/5)</option>
+                                                        <option value="2">⭐⭐ (2/5)</option>
+                                                        <option value="1">⭐ (1/5)</option>
+                                                    </select>
+                                                </div>
+                                                <div class="mb-2">
+                                                    <label class="form-label small fw-semibold text-secondary mb-1">Review Comments</label>
+                                                    <textarea class="form-control form-control-custom py-1" name="review" rows="2" placeholder="Tell us about your experience..." required></textarea>
+                                                </div>
+                                                <button type="submit" class="btn btn-xs btn-teal text-white w-100 py-1" style="background-color: var(--brand-teal); border:none; border-radius:4px; font-size:0.8rem;">Submit Review</button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

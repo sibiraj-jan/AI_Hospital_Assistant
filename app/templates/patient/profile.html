@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}My Profile{% endblock %}
+{% block page_header %}My Patient Profile{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center animate__animated animate__fadeIn">
+    <div class="col-md-8">
+        <div class="glass-card p-4 p-md-5">
+            <div class="text-center mb-4">
+                <div class="d-inline-flex align-items-center justify-content-center rounded-circle bg-teal-light mb-3" style="width: 72px; height: 72px; color:var(--brand-teal);">
+                    <i class="fas fa-user-circle fa-3x"></i>
+                </div>
+                <h4 class="fw-bold mb-1">{{ patient.user.name }}</h4>
+                <p class="text-secondary small mb-0">{{ patient.user.email }} | {{ patient.user.phone }}</p>
+                <span class="badge-status badge-completed mt-2 d-inline-block">Verified Patient</span>
+            </div>
+            
+            <h6 class="fw-bold text-teal mb-3 border-bottom pb-2" style="color:var(--brand-teal); border-bottom-color: var(--card-border) !important;"><i class="fas fa-notes-medical me-2"></i>Clinical Parameters</h6>
+            
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <div class="p-3 rounded bg-hover" style="background-color: var(--hover-bg);">
+                        <small class="text-secondary d-block mb-1">Blood Group</small>
+                        <strong class="fs-5 text-primary">{{ patient.blood_group or 'N/A' }}</strong>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="p-3 rounded bg-hover" style="background-color: var(--hover-bg);">
+                        <small class="text-secondary d-block mb-1">Body BMI Index</small>
+                        <strong class="fs-5 text-primary">{{ patient.bmi or 'Not Computed' }}</strong>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="p-3 rounded bg-hover" style="background-color: var(--hover-bg);">
+                        <small class="text-secondary d-block mb-1">Chronic Diseases</small>
+                        <strong class="fs-6 text-primary">{{ patient.chronic_diseases or 'None' }}</strong>
+                    </div>
+                </div>
+                
+                <div class="col-12">
+                    <div class="p-3 rounded bg-hover" style="background-color: var(--hover-bg);">
+                        <small class="text-secondary d-block mb-1">Allergies & Sensitivities</small>
+                        <strong class="fs-6 text-danger">{{ patient.allergies or 'None Documented' }}</strong>
+                    </div>
+                </div>
+                
+                <div class="col-12">
+                    <div class="p-3 rounded bg-hover" style="background-color: var(--hover-bg);">
+                        <small class="text-secondary d-block mb-1">Surgical & Clinical History</small>
+                        <p class="mb-0 text-secondary mt-1" style="font-size:0.95rem;">{{ patient.medical_history or 'No records logged.' }}</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="d-flex gap-3">
+                <a href="{{ url_for('patient.edit', id=patient.id) }}" class="btn btn-teal px-4" style="background-color: var(--brand-teal); border:none; color:white; border-radius:8px;">
+                    <i class="fas fa-user-edit me-2"></i>Modify Profile
+                </a>
+                <a href="{{ url_for('patient.medical_history', id=patient.id) }}" class="btn btn-outline-secondary px-4" style="border-radius:8px;">
+                    <i class="fas fa-file-medical-alt me-2"></i>Full Health Charts
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

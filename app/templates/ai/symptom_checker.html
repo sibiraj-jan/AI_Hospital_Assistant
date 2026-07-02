@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}AI Symptom Checker{% endblock %}
+{% block page_header %}AI Symptom Diagnostics Checker{% endblock %}
+
+{% block content %}
+<div class="row g-4 animate__animated animate__fadeIn">
+    
+    <!-- LEFT PANEL: SYMPTOMS CHECKBOXES -->
+    <div class="col-md-5">
+        <div class="glass-card p-4 h-100">
+            <h5 class="fw-bold mb-3"><i class="fas fa-stethoscope me-2 text-teal"></i>Select Logged Symptoms</h5>
+            <p class="text-secondary small mb-4">Check all symptoms you are currently experiencing to feed the AI diagnostic model. The random forest classifier runs predictions based on correlations.</p>
+            
+            <form id="symptom-form">
+                <div class="row g-3 mb-4">
+                    {% set symptoms_list = [
+                        ('fever', 'Fever / High Temperature', 'fa-temperature-high'),
+                        ('cough', 'Dry / Wet Cough', 'fa-lungs'),
+                        ('fatigue', 'Fatigue / Weakness', 'fa-battery-quarter'),
+                        ('headache', 'Headache / Migraine Pain', 'fa-head-side-virus'),
+                        ('body_ache', 'Muscle / Body Ache', 'fa-child'),
+                        ('sore_throat', 'Sore Throat / Irritation', 'fa-head-side-cough'),
+                        ('runny_nose', 'Runny / Stuffy Nose', 'fa-nose-wet'),
+                        ('shortness_of_breath', 'Shortness of Breath', 'fa-lungs-virus'),
+                        ('chest_pain', 'Chest Pain / Pressure', 'fa-heart-pulse'),
+                        ('nausea', 'Nausea / Motion sickness', 'fa-nausea'),
+                        ('vomiting', 'Vomiting / Throwing up', 'fa-toilet'),
+                        ('diarrhea', 'Diarrhea / Loose stools', 'fa-toilet-paper'),
+                        ('stomach_pain', 'Stomach / Abdominal Pain', 'fa-couch'),
+                        ('skin_rash', 'Skin Rashes / Redness', 'fa-disease'),
+                        ('joint_pain', 'Joint Pain / Stiffness', 'fa-bone'),
+                        ('dizziness', 'Dizziness / Lightheadedness', 'fa-spinner')
+                    ] %}
+                    
+                    {% for key, name, icon in symptoms_list %}
+                    <div class="col-12">
+                        <div class="p-2 rounded d-flex align-items-center gap-2 border bg-hover" style="background-color: var(--hover-bg); border-color: var(--card-border);">
+                            <input class="form-check-input" type="checkbox" name="symptoms" id="s-{{ key }}" value="{{ key }}" style="width: 20px; height: 20px; border-color: var(--brand-teal);">
+                            <label class="form-check-label text-primary small d-flex align-items-center gap-2 mb-0" for="s-{{ key }}" style="cursor:pointer; flex-grow:1;">
+                                <i class="fas {{ icon }} text-secondary"></i>
+                                {{ name }}
+                            </label>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                <button type="submit" class="btn btn-teal w-100 py-3 fw-bold" style="background-color: var(--brand-teal); border:none; color:white; border-radius:12px; box-shadow: var(--shadow-glow-teal);">
+                    <i class="fas fa-brain me-2"></i>Run AI Diagnosis
+                </button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- RIGHT PANEL: AI RESULTS CARD -->
+    <div class="col-md-7">
+        <div class="glass-card p-4 h-100 d-flex flex-column justify-content-center align-items-center text-center text-secondary" id="diagnosis-results" style="min-height:400px;">
+            <i class="fas fa-microscope fa-3x mb-3 text-secondary animate__animated animate__pulse animate__infinite"></i>
+            <h5 class="fw-semibold">Standby for diagnostic analysis</h5>
+            <p class="text-secondary small mx-auto mb-0" style="max-width:380px;">
+                Select active symptoms from the left panel and click 'Run AI Diagnosis' to load predictions.
+            </p>
+        </div>
+    </div>
+    
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/symptom_checker.js') }}"></script>
+{% endblock %}

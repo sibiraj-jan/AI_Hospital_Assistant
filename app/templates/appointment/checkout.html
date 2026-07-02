@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Checkout Payment{% endblock %}
+{% block page_header %}Simulate Online Payment{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center animate__animated animate__fadeIn">
+    <div class="col-md-6">
+        
+        <!-- BILLING DETAIL CARD -->
+        <div class="glass-card p-4 mb-4">
+            <h5 class="fw-bold mb-4 text-teal" style="color:var(--brand-teal);"><i class="fas fa-file-invoice me-2"></i>Consultation Invoice</h5>
+            
+            <div class="d-flex justify-content-between mb-2">
+                <span class="text-secondary">Specialist:</span>
+                <span class="fw-semibold text-primary">Dr. {{ appointment.doctor.user.name }} ({{ appointment.doctor.specialization }})</span>
+            </div>
+            
+            <div class="d-flex justify-content-between mb-2">
+                <span class="text-secondary">Date & Time:</span>
+                <span class="fw-semibold text-primary">{{ appointment.appointment_date }} | {{ appointment.time_slot }}</span>
+            </div>
+            
+            <div class="d-flex justify-content-between mb-3">
+                <span class="text-secondary">Patient Profile:</span>
+                <span class="fw-semibold text-primary">{{ appointment.patient.user.name }}</span>
+            </div>
+            
+            <hr style="border-color: var(--card-border);">
+            
+            <div class="d-flex justify-content-between align-items-center">
+                <strong class="text-primary fs-5">Amount Payable:</strong>
+                <strong class="text-teal fs-4" style="color:var(--brand-teal);">₹{{ appointment.doctor.consultation_fee }}</strong>
+            </div>
+        </div>
+        
+        <!-- CARD PAYMENT INPUTS -->
+        <div class="glass-card p-4 p-md-5">
+            <h6 class="fw-bold mb-4 text-primary"><i class="fas fa-credit-card me-2"></i>Credit / Debit Card Details</h6>
+            
+            <form method="POST" action="{{ url_for('appointment.checkout', id=appointment.id) }}">
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold text-secondary">Cardholder Name</label>
+                    <input type="text" class="form-control form-control-custom" placeholder="John Doe" required>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold text-secondary">Card Number</label>
+                    <input type="text" class="form-control form-control-custom" placeholder="1234 5678 9101 1121" maxlength="19" required>
+                </div>
+                
+                <div class="row g-3 mb-4">
+                    <div class="col-6">
+                        <label class="form-label small fw-semibold text-secondary">Expiration Date</label>
+                        <input type="text" class="form-control form-control-custom" placeholder="MM/YY" maxlength="5" required>
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small fw-semibold text-secondary">CVV Code</label>
+                        <input type="password" class="form-control form-control-custom" placeholder="•••" maxlength="3" required>
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn btn-teal w-100 py-3 fw-bold" style="background-color: var(--brand-teal); border:none; color:white; border-radius:12px; box-shadow: var(--shadow-glow-teal);">
+                    <i class="fas fa-lock me-2"></i>Authorize & Pay ₹{{ appointment.doctor.consultation_fee }}
+                </button>
+                
+                <p class="text-center text-secondary small mt-3 mb-0"><i class="fas fa-shield-halved me-1"></i>Secure 256-bit SSL encrypted connection</p>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

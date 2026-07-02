@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}AI Health Chatbot{% endblock %}
+{% block page_header %}AI Medical Assistant{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center animate__animated animate__fadeIn">
+    <div class="col-md-9">
+        
+        <div class="glass-card p-0 d-flex flex-column" style="height: 600px; background-color: var(--sidebar-bg); overflow:hidden;">
+            <!-- Header -->
+            <div class="p-3 border-bottom d-flex align-items-center gap-3" style="border-color: var(--card-border) !important; background: linear-gradient(135deg, rgba(13, 148, 136, 0.08), rgba(37, 99, 255, 0.02));">
+                <div class="rounded-circle d-flex align-items-center justify-content-center bg-teal text-white" style="width:46px; height:46px; background-color: var(--brand-teal);">
+                    <i class="fas fa-robot fa-lg"></i>
+                </div>
+                <div>
+                    <h5 class="fw-bold mb-0 text-primary">MediCore AI Chatbot Console</h5>
+                    <small class="text-secondary"><i class="fas fa-circle text-success fa-pulse me-1" style="font-size: 0.65rem;"></i>Active Specialist Model</small>
+                </div>
+            </div>
+            
+            <!-- Messages Area -->
+            <div class="flex-grow-1 p-4 overflow-y-auto d-flex flex-column gap-3" id="chatbot-msg-container" style="background-color: var(--hover-bg);">
+                <div class="chat-bubble chat-bubble-bot">
+                    Hello! I am your intelligent health assistant. Feel free to ask me general questions about health conditions, appointments booking, emergency dispatches, or medicine reminders.
+                </div>
+            </div>
+            
+            <!-- Input Form -->
+            <form class="p-3 border-top d-flex gap-2" id="chatbot-form" style="border-color: var(--card-border) !important;">
+                <input type="text" class="form-control form-control-custom py-3" id="chatbot-input" placeholder="Type health queries or questions here..." autocomplete="off">
+                <button type="submit" class="btn btn-teal px-4 fs-5" style="background-color: var(--brand-teal); border:none; color:white; border-radius:10px;">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </form>
+        </div>
+        
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- chatbot.js hooks the input controls and displays bot replies -->
+<script src="{{ url_for('static', filename='js/chatbot.js') }}"></script>
+{% endblock %}

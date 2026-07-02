@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}Book Consultation{% endblock %}
+{% block page_header %}Book Specialist Consultation{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center animate__animated animate__fadeIn">
+    <div class="col-md-7">
+        <div class="glass-card p-4 p-md-5">
+            <h5 class="fw-bold mb-4"><i class="fas fa-calendar-plus me-2 text-teal"></i>New Consultation Schedule</h5>
+            
+            <form method="POST" action="{{ url_for('appointment.book') }}" id="booking-form">
+                
+                <!-- Patient Choice (Visible only to Admin/Receptionist) -->
+                {% if session.get('role') in ['Super Admin', 'Hospital Admin', 'Receptionist'] %}
+                <div class="mb-3">
+                    <label for="patient_id" class="form-label small fw-semibold text-secondary">Select Patient</label>
+                    <select class="form-select form-control-custom" id="patient_id" name="patient_id" required>
+                        <option value="">Choose a Patient Profile...</option>
+                        {% for patient in patients %}
+                        <option value="{{ patient.id }}">{{ patient.user.name }} ({{ patient.user.phone }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                {% endif %}
+                
+                <!-- Doctor Selection -->
+                <div class="mb-3">
+                    <label for="doctor_id" class="form-label small fw-semibold text-secondary">Choose Specialist Doctor</label>
+                    <select class="form-select form-control-custom" id="doctor_id" name="doctor_id" required>
+                        <option value="">Select a Specialist Doctor...</option>
+                        {% for doc in doctors %}
+                        <option value="{{ doc.id }}" {% if request.args.get('doctor_id')|int == doc.id %}selected{% endif %}>
+                            Dr. {{ doc.user.name }} ({{ doc.specialization }} - ₹{{ doc.consultation_fee }})
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <!-- Appointment Date Selection -->
+                <div class="mb-3">
+                    <label for="appointment_date" class="form-label small fw-semibold text-secondary">Appointment Date</label>
+                    <!-- Date input restricting past dates -->
+                    <input type="date" class="form-control form-control-custom" id="appointment_date" name="appointment_date" required min="{{ datetime_today_str() }}">
+                </div>
+                
+                <!-- Timeslot Options -->
+                <div class="mb-4">
+                    <label for="time_slot" class="form-label small fw-semibold text-secondary">Select Available Hours</label>
+                    <select class="form-select form-control-custom" id="time_slot" name="time_slot" required disabled>
+                        <option value="">Choose date and doctor first...</option>
+                    </select>
+                </div>
+                
+                <button type="submit" class="btn btn-teal w-100 py-3 fw-bold" style="background-color: var(--brand-teal); border:none; color:white; border-radius:12px; box-shadow: var(--shadow-glow-teal);">
+                    Request Appointment
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const docSelect = document.getElementById("doctor_id");
+    const dateInput = document.getElementById("appointment_date");
+    const slotSelect = document.getElementById("time_slot");
+    
+    let doctorSchedule = {};
+    
+    function fetchSlots() {
+        const docId = docSelect.value;
+        if (!docId) {
+            slotSelect.disabled = true;
+            slotSelect.innerHTML = '<option value="">Choose date and doctor first...</option>';
+            return;
+        }
+        
+        fetch(`/doctors/api/${docId}/slots`)
+            .then(res => res.json())
+            .then(data => {
+                doctorSchedule = data;
+                populateSlots();
+            })
+            .catch(err => console.error("Error loading doctor schedule:", err));
+    }
+    
+    function populateSlots() {
+        const dateVal = dateInput.value;
+        if (!dateVal || Object.keys(doctorSchedule).length === 0) {
+            slotSelect.disabled = true;
+            slotSelect.innerHTML = '<option value="">Choose date and doctor first...</option>';
+            return;
+        }
+        
+        // Parse day of week from input date
+        const dateObj = new Date(dateVal);
+        const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+        const dayOfWeek = days[dateObj.getDay()];
+        
+        const availableSlots = doctorSchedule[dayOfWeek] || [];
+        
+        if (availableSlots.length === 0) {
+            slotSelect.disabled = true;
+            slotSelect.innerHTML = `<option value="">Dr. is not available on ${dayOfWeek}s</option>`;
+        } else {
+            slotSelect.disabled = false;
+            let optionsHtml = '<option value="">Choose an available timeslot...</option>';
+            availableSlots.forEach(slot => {
+                optionsHtml += `<option value="${slot}">${slot}</option>`;
+            });
+            slotSelect.innerHTML = optionsHtml;
+        }
+    }
+    
+    // Event bindings
+    docSelect.addEventListener("change", fetchSlots);
+    dateInput.addEventListener("change", populateSlots);
+    
+    // Initial trigger if doctor is pre-selected (via query param)
+    if (docSelect.value) {
+        fetchSlots();
+    }
+});
+</script>
+{% endblock %}

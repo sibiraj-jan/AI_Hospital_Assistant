@@ -1,0 +1,211 @@
+{% extends "base.html" %}
+{% block title %}Nearby Hospitals & Weather Alerts{% endblock %}
+{% block page_header %}Nearby Hospitals & Climate Warnings{% endblock %}
+
+{% block content %}
+<div class="row g-4 animate__animated animate__fadeIn">
+    
+    <!-- LEFT PANEL: WEATHER ADVISORY & HOSPITALS LIST -->
+    <div class="col-md-4">
+        
+        <!-- WEATHER WARNING CARD -->
+        <div class="glass-card p-4 mb-4 border-start border-4 border-amber" id="weather-advisory-card">
+            <h5 class="fw-bold mb-3"><i class="fas fa-cloud-sun me-2 text-warning"></i>Local Climate Warnings</h5>
+            
+            <div id="weather-details" class="text-center py-3">
+                <div class="spinner-border spinner-border-sm text-secondary" role="status"></div>
+                <small class="text-secondary ms-2">Detecting coordinates...</small>
+            </div>
+        </div>
+        
+        <!-- REGISTERED HOSPITALS LIST -->
+        <div class="glass-card p-4">
+            <h5 class="fw-bold mb-3 text-primary"><i class="fas fa-hospital me-2"></i>Medical Facility Network</h5>
+            <p class="text-secondary small mb-3">Central branches mapped in our emergency dispatch grid.</p>
+            
+            <div class="d-flex flex-column gap-2" id="hospitals-sidebar-list" style="max-height:280px; overflow-y:auto;">
+                <div class="spinner-border spinner-border-sm text-secondary mx-auto" role="status"></div>
+            </div>
+        </div>
+        
+    </div>
+    
+    <!-- RIGHT PANEL: LEAFLET MAP -->
+    <div class="col-md-8">
+        <div class="glass-card p-3">
+            <div class="d-flex justify-content-between align-items-center mb-2 px-2">
+                <h5 class="fw-bold mb-0"><i class="fas fa-map-location-dot me-2 text-teal"></i>Interactive Map Locator</h5>
+                <span class="small text-secondary"><i class="fas fa-location-arrow text-teal me-1"></i>Showing active hospitals</span>
+            </div>
+            
+            <div id="map-leaflet" style="height: 480px; border-radius: 12px;"></div>
+        </div>
+    </div>
+    
+    <!-- FAQs MODULE SECTION -->
+    <div class="col-12 mt-5" id="faqs">
+        <div class="glass-card p-4 p-md-5">
+            <h4 class="fw-bold text-teal mb-4 text-center" style="color:var(--brand-teal);"><i class="fas fa-circle-question me-2"></i>Frequently Asked Questions (FAQs)</h4>
+            
+            <div class="accordion accordion-flush" id="faqAccordion">
+                
+                <div class="accordion-item bg-transparent" style="border-bottom:1px solid var(--card-border);">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed bg-transparent text-primary fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#faq-1">
+                            How does the AI Symptom Checker calculate disease predictions?
+                        </button>
+                    </h2>
+                    <div id="faq-1" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body text-secondary small">
+                            MediCore AI runs a random forest classifier model trained on a curated symptom-disease mapping dataset. It matches checking indices, computes probability outcomes, and returns estimated risk vectors (Low/Medium/High).
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="accordion-item bg-transparent" style="border-bottom:1px solid var(--card-border);">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed bg-transparent text-primary fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#faq-2">
+                            How does the Emergency SOS ambulance dispatch work?
+                        </button>
+                    </h2>
+                    <div id="faq-2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body text-secondary small">
+                            When SOS is triggered, the system fetches your latitude/longitude coordinates via the browser. It computes the closest available driver using GPS geolocations, alerts them via Twilio SMS, and guides their vehicle to your location in real-time.
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="accordion-item bg-transparent" style="border-bottom:1px solid var(--card-border);">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed bg-transparent text-primary fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#faq-3">
+                            Can I scan the appointment QR code on my phone at the hospital?
+                        </h2>
+                    </h2>
+                    <div id="faq-3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body text-secondary small">
+                            Yes! Every confirmed and paid appointment yields a custom QR code ticket. Desk receptionists scan the code on your phone to confirm your arrival, changing status to 'Confirmed' instantly.
+                        </div>
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+    </div>
+    
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    // 1. Initialize Map
+    const map = L.map('map-leaflet').setView([12.9716, 77.5946], 12);
+    
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '© OpenStreetMap contributors'
+    }).addTo(map);
+    
+    // Custom Icon
+    const hIcon = L.divIcon({
+        html: '<div style="background-color: #1e3a8a; color: white; width: 32px; height: 32px; border-radius: 50%; border: 2px solid white; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 8px rgba(0,0,0,0.3);"><i class="fas fa-h"></i></div>',
+        className: 'custom-leaflet-icon',
+        iconSize: [32, 32],
+        iconAnchor: [16, 16]
+    });
+    
+    // 2. Fetch Geocoding Hospitals Network
+    fetch("/hospitals/api/list")
+        .then(res => res.json())
+        .then(data => {
+            const listContainer = document.getElementById("hospitals-sidebar-list");
+            listContainer.innerHTML = "";
+            
+            if (data.length === 0) {
+                listContainer.innerHTML = "<p class='small text-secondary'>No branches in network database.</p>";
+                return;
+            }
+            
+            data.forEach(h => {
+                // Add Marker
+                L.marker([h.latitude, h.longitude], { icon: hIcon })
+                    .addTo(map)
+                    .bindPopup(`<strong>${h.name}</strong><br/>${h.address}<br/>Call: ${h.contact_number}`);
+                
+                // Add to sidebar
+                const hEl = document.createElement("div");
+                hEl.className = "p-2 rounded border bg-hover d-flex justify-content-between align-items-center";
+                hEl.style.backgroundColor = "var(--hover-bg)";
+                hEl.style.borderColor = "var(--card-border)";
+                hEl.style.cursor = "pointer";
+                hEl.innerHTML = `
+                    <div>
+                        <strong class="small text-primary d-block">${h.name}</strong>
+                        <small class="text-secondary" style="font-size:0.75rem;">${h.address.substring(0, 24)}...</small>
+                    </div>
+                    <span class="badge bg-teal-light text-teal py-1"><i class="fas fa-star text-warning me-1"></i>${h.rating}</span>
+                `;
+                
+                hEl.addEventListener("click", () => {
+                    map.setView([h.latitude, h.longitude], 14);
+                });
+                
+                listContainer.appendChild(hEl);
+            });
+        })
+        .catch(err => console.error("Error fetching hospitals:", err));
+        
+    // 3. Fetch Geolocation Weather Advisory
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+            position => {
+                const lat = position.coords.latitude;
+                const lon = position.coords.longitude;
+                fetchWeatherAdvisory(lat, lon);
+            },
+            error => {
+                // Fallback coordinates
+                fetchWeatherAdvisory(12.9716, 77.5946);
+            }
+        );
+    } else {
+        fetchWeatherAdvisory(12.9716, 77.5946);
+    }
+    
+    function fetchWeatherAdvisory(lat, lon) {
+        fetch(`/hospitals/api/weather-advisory?lat=${lat}&lon=${lon}`)
+            .then(res => res.json())
+            .then(data => {
+                const weatherDiv = document.getElementById("weather-details");
+                const card = document.getElementById("weather-advisory-card");
+                
+                // Update border color based on advisory content
+                if (data.advisory.includes("Warning") || data.advisory.includes("🚨")) {
+                    card.style.borderLeftColor = "#ef4444";
+                } else if (data.advisory.includes("Advisory")) {
+                    card.style.borderLeftColor = "#f59e0b";
+                } else {
+                    card.style.borderLeftColor = "#10b981";
+                }
+                
+                weatherDiv.className = "text-start";
+                weatherDiv.innerHTML = `
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-secondary small">Local Weather:</span>
+                        <strong class="text-primary small">${data.weather}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-secondary small">Temperature:</span>
+                        <strong class="text-primary small">${data.temp}°C</strong>
+                    </div>
+                    <hr style="border-color: var(--card-border); margin: 8px 0;">
+                    <p class="mb-0 small fw-semibold text-secondary leading-sm" style="line-height:1.35;">${data.advisory}</p>
+                `;
+            })
+            .catch(err => {
+                document.getElementById("weather-details").innerHTML = "<small class='text-danger'>Failed to retrieve local climate feeds.</small>";
+            });
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Track Ambulance Dispatch{% endblock %}
+{% block page_header %}Paramedic Dispatch Tracking{% endblock %}
+
+{% block content %}
+<div class="row g-4 animate__animated animate__fadeIn">
+    
+    <!-- LEFT SIDEBAR INFO CARD -->
+    <div class="col-md-4">
+        
+        <!-- TELEMETRY STATE CARD -->
+        <div class="glass-card p-4 mb-4 border-start border-4 border-teal" style="border-left-color: var(--brand-teal) !important;">
+            <h5 class="fw-bold mb-3 text-teal" style="color:var(--brand-teal);">Telemetry Details</h5>
+            
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <span class="text-secondary small">Trip status:</span>
+                <span class="badge-status badge-pending" id="status-badge">{{ req.status }}</span>
+            </div>
+            
+            <div class="p-3 rounded mb-3 text-center" style="background-color: var(--hover-bg);">
+                <small class="text-secondary d-block">Estimated Arrival Time (ETA)</small>
+                <strong class="fs-2 text-primary" id="tracking-eta">{{ req.eta_minutes }} Mins</strong>
+            </div>
+            
+            <div class="mb-2">
+                <small class="text-secondary">Pickup Address:</small>
+                <p class="mb-0 fw-semibold text-primary small">{{ req.pickup_address }}</p>
+            </div>
+            
+            <div class="mb-0">
+                <small class="text-secondary">Destination Facility:</small>
+                <p class="mb-0 fw-semibold text-primary small">{{ req.hospital.name if req.hospital else 'Unassigned Facility' }}</p>
+            </div>
+        </div>
+        
+        <!-- DRIVER PROFILE CARD -->
+        <div class="glass-card p-4">
+            <h6 class="fw-bold mb-3 text-primary"><i class="fas fa-id-card me-2"></i>Paramedic Crew Profile</h6>
+            
+            <div class="d-flex align-items-start gap-3 mb-3">
+                <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold text-white bg-teal" style="width:48px; height:48px; background-color: var(--brand-teal);">
+                    <i class="fas fa-user-nurse"></i>
+                </div>
+                <div>
+                    <strong class="text-primary d-block" id="driver-name">{{ req.ambulance.user.name if req.ambulance else 'Searching...' }}</strong>
+                    <span class="small text-secondary" id="vehicle-number">{{ req.ambulance.vehicle_number if req.ambulance else 'Waiting...' }}</span>
+                </div>
+            </div>
+            
+            <div class="d-grid mt-4">
+                <a href="#" class="btn btn-outline-teal py-2" id="driver-phone" style="border-radius:8px; border-color:var(--brand-teal); color:var(--brand-teal);">
+                    <i class="fas fa-phone me-2"></i>Call First Responder
+                </a>
+            </div>
+        </div>
+        
+    </div>
+    
+    <!-- RIGHT SIDEBAR LEAFLET MAP CARD -->
+    <div class="col-md-8">
+        <div class="glass-card p-3">
+            <div class="d-flex justify-content-between align-items-center mb-2 px-2">
+                <h5 class="fw-bold mb-0" id="tracking-status">Status: Dispatched</h5>
+                <small class="text-secondary"><i class="fas fa-circle-dot text-danger fa-pulse me-1"></i>Live simulator update</small>
+            </div>
+            
+            <!-- Map container with request id databind -->
+            <div id="map-leaflet" data-request-id="{{ req.id }}"></div>
+        </div>
+    </div>
+    
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Tracking script handles coordinates motions and Leaflet hooks -->
+<script src="{{ url_for('static', filename='js/ambulance.js') }}"></script>
+{% endblock %}

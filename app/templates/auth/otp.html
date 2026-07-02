@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Verify OTP{% endblock %}
+
+{% block content %}
+<div class="container-fluid min-vh-100 d-flex align-items-center justify-content-center" style="background: radial-gradient(circle at 10% 20%, rgba(13, 148, 136, 0.15) 0%, rgba(37, 99, 255, 0.05) 90.2%); padding: 40px 15px;">
+    
+    <div class="glass-card p-4 p-md-5 text-center animate__animated animate__fadeIn" style="width: 100%; max-width: 440px; background-color: var(--sidebar-bg); border-radius:24px;">
+        <div class="d-inline-flex align-items-center justify-content-center rounded-circle bg-teal-light mb-4" style="width: 64px; height: 64px;">
+            <i class="fas fa-shield-alt fa-2x" style="color: var(--brand-teal);"></i>
+        </div>
+        
+        <h3 class="fw-bold mb-1">Enter Verification Code</h3>
+        <p class="text-secondary small mb-4">We've sent a 6-digit OTP to your registered email address <strong>{{ email }}</strong>.</p>
+        
+        <form method="POST" action="{{ url_for('auth.verify_otp') }}">
+            <div class="mb-4">
+                <input type="text" class="form-control form-control-custom text-center fw-bold fs-4 py-3" id="otp" name="otp" placeholder="123456" maxlength="6" pattern="\d{6}" required autocomplete="off" style="letter-spacing: 8px;">
+                <div class="form-text text-secondary mt-2 small">Enter the 6-digit code to verify your profile identity.</div>
+            </div>
+            
+            <button type="submit" class="btn btn-teal w-100 py-3 fw-bold mb-3" style="background-color: var(--brand-teal); border:none; color:white; border-radius:12px; font-size:1.05rem; box-shadow: var(--shadow-glow-teal);">
+                Verify Account
+            </button>
+            
+            <p class="small text-secondary mb-0">Didn't receive the code? <a href="#" class="text-decoration-none fw-bold text-teal" style="color: var(--brand-teal);">Resend OTP</a></p>
+        </form>
+    </div>
+</div>
+{% endblock %}

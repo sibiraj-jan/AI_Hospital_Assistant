@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Edit Patient Profile{% endblock %}
+{% block page_header %}Edit Patient Details{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center animate__animated animate__fadeIn">
+    <div class="col-md-8">
+        <div class="glass-card p-4 p-md-5">
+            <h5 class="fw-bold mb-4"><i class="fas fa-edit me-2 text-teal"></i>Modify Clinical Profile</h5>
+            
+            <form method="POST" action="{{ url_for('patient.edit', id=patient.id) }}">
+                <div class="row g-3">
+                    
+                    <div class="col-md-6">
+                        <label for="name" class="form-label small fw-semibold text-secondary">Full Name</label>
+                        <input type="text" class="form-control form-control-custom" id="name" name="name" value="{{ patient.user.name }}" required>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <label for="phone" class="form-label small fw-semibold text-secondary">Phone Number</label>
+                        <input type="tel" class="form-control form-control-custom" id="phone" name="phone" value="{{ patient.user.phone }}" required>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <label for="blood_group" class="form-label small fw-semibold text-secondary">Blood Group</label>
+                        <select class="form-select form-control-custom" id="blood_group" name="blood_group">
+                            {% for bg in ['O+', 'O-', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-'] %}
+                            <option value="{{ bg }}" {% if patient.blood_group == bg %}selected{% endif %}>{{ bg }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <label for="bmi" class="form-label small fw-semibold text-secondary">BMI Index</label>
+                        <input type="number" step="0.1" class="form-control form-control-custom" id="bmi" name="bmi" value="{{ patient.bmi or '' }}" placeholder="22.5">
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <label for="chronic_diseases" class="form-label small fw-semibold text-secondary">Chronic Conditions</label>
+                        <input type="text" class="form-control form-control-custom" id="chronic_diseases" name="chronic_diseases" value="{{ patient.chronic_diseases or '' }}" placeholder="e.g. Asthma">
+                    </div>
+                    
+                    <div class="col-12">
+                        <label for="allergies" class="form-label small fw-semibold text-secondary">Drug / Food Allergies</label>
+                        <input type="text" class="form-control form-control-custom" id="allergies" name="allergies" value="{{ patient.allergies or '' }}" placeholder="None">
+                    </div>
+                    
+                    <div class="col-12">
+                        <label for="medical_history" class="form-label small fw-semibold text-secondary">Clinical Medical History Notes</label>
+                        <textarea class="form-control form-control-custom" id="medical_history" name="medical_history" rows="4">{{ patient.medical_history or '' }}</textarea>
+                    </div>
+                </div>
+                
+                <div class="d-flex gap-3 mt-4">
+                    <button type="submit" class="btn btn-teal px-4" style="background-color: var(--brand-teal); border:none; color:white; border-radius:8px;">
+                        Save Changes
+                    </button>
+                    {% if session.get('role') == 'Patient' %}
+                    <a href="{{ url_for('patient.profile') }}" class="btn btn-outline-secondary px-4" style="border-radius:8px;">Cancel</a>
+                    {% else %}
+                    <a href="{{ url_for('patient.index') }}" class="btn btn-outline-secondary px-4" style="border-radius:8px;">Cancel</a>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

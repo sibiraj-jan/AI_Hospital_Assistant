@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}My Practice Profile{% endblock %}
+{% block page_header %}Configure Practice Schedule{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center animate__animated animate__fadeIn">
+    <div class="col-md-9">
+        <div class="glass-card p-4 p-md-5">
+            <h5 class="fw-bold mb-4"><i class="fas fa-user-md me-2 text-teal"></i>Doctor Practice Profile</h5>
+            
+            <form method="POST" action="{{ url_for('doctor.profile') }}">
+                <div class="row g-3">
+                    
+                    <div class="col-md-6">
+                        <label for="specialization" class="form-label small fw-semibold text-secondary">Department Specialization</label>
+                        <input type="text" class="form-control form-control-custom" id="specialization" name="specialization" value="{{ doctor.specialization }}" required>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <label for="qualifications" class="form-label small fw-semibold text-secondary">Medical Credentials / Qualifications</label>
+                        <input type="text" class="form-control form-control-custom" id="qualifications" name="qualifications" value="{{ doctor.qualifications }}" required>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <label for="experience" class="form-label small fw-semibold text-secondary">Clinical Practice Experience (Years)</label>
+                        <input type="number" class="form-control form-control-custom" id="experience" name="experience" min="0" value="{{ doctor.experience_years }}" required>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <label for="consultation_fee" class="form-label small fw-semibold text-secondary">Consultation Ticket Fee (₹)</label>
+                        <input type="number" class="form-control form-control-custom" id="consultation_fee" name="consultation_fee" min="0" value="{{ doctor.consultation_fee }}" required>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <label for="hospital_id" class="form-label small fw-semibold text-secondary">Associated Hospital Branch</label>
+                        <select class="form-select form-control-custom" id="hospital_id" name="hospital_id">
+                            <option value="">Independent Practitioner</option>
+                            {% for hosp in hospitals %}
+                            <option value="{{ hosp.id }}" {% if doctor.hospital_id == hosp.id %}selected{% endif %}>{{ hosp.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <!-- AVAILABILITY SCHEDULER MATRIX -->
+                    <div class="col-12 mt-4">
+                        <h6 class="fw-bold text-teal mb-3" style="color:var(--brand-teal);"><i class="fas fa-calendar-days me-2"></i>Weekly Practice Availability Slots</h6>
+                        <p class="text-secondary small mb-3">Check active days and timing slots for booking appointments.</p>
+                        
+                        <div class="table-responsive">
+                            <table class="table table-borderless align-middle" style="background-color: var(--hover-bg); border-radius:12px;">
+                                <thead>
+                                    <tr class="small text-secondary" style="border-bottom:1px solid var(--card-border);">
+                                        <th class="ps-3 py-2">Day</th>
+                                        <th class="py-2">Shift 1 (09:00 - 13:00)</th>
+                                        <th class="py-2">Shift 2 (14:00 - 18:00)</th>
+                                        <th class="py-2">Shift 3 (19:00 - 21:00)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% set days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"] %}
+                                    {% set sched = doctor.get_availability() %}
+                                    
+                                    {% for day in days %}
+                                    {% set active_slots = sched.get(day, []) %}
+                                    <tr style="border-bottom:1px solid var(--card-border);">
+                                        <td class="fw-semibold ps-3 py-2 text-primary">{{ day }}</td>
+                                        <td class="py-2">
+                                            <div class="form-check form-switch">
+                                                <input class="form-check-input" type="checkbox" name="slots_{{ day }}" value="09:00-13:00" {% if '09:00-13:00' in active_slots %}checked{% endif %}>
+                                                <label class="form-check-label small text-secondary">09:00 - 13:00</label>
+                                            </div>
+                                        </td>
+                                        <td class="py-2">
+                                            <div class="form-check form-switch">
+                                                <input class="form-check-input" type="checkbox" name="slots_{{ day }}" value="14:00-18:00" {% if '14:00-18:00' in active_slots %}checked{% endif %}>
+                                                <label class="form-check-label small text-secondary">14:00 - 18:00</label>
+                                            </div>
+                                        </td>
+                                        <td class="py-2">
+                                            <div class="form-check form-switch">
+                                                <input class="form-check-input" type="checkbox" name="slots_{{ day }}" value="19:00-21:00" {% if '19:00-21:00' in active_slots %}checked{% endif %}>
+                                                <label class="form-check-label small text-secondary">19:00 - 21:00</label>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="d-flex gap-3 mt-4">
+                    <button type="submit" class="btn btn-teal px-4" style="background-color: var(--brand-teal); border:none; color:white; border-radius:8px;">
+                        Save Practice Profile
+                    </button>
+                    <a href="{{ url_for('dashboard.index') }}" class="btn btn-outline-secondary px-4" style="border-radius:8px;">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

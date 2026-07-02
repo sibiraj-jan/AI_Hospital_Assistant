@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Create Pill Reminder{% endblock %}
+{% block page_header %}Add Medicine Reminder{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center animate__animated animate__fadeIn">
+    <div class="col-md-7">
+        <div class="glass-card p-4 p-md-5">
+            <h5 class="fw-bold mb-4"><i class="fas fa-prescription me-2 text-teal"></i>Dosage Schedule Rules</h5>
+            
+            <form method="POST" action="{{ url_for('medicine.add') }}">
+                
+                <!-- Patient Selector (Visible only to Admin/Staff) -->
+                {% if session.get('role') != 'Patient' %}
+                <div class="mb-3">
+                    <label for="patient_id" class="form-label small fw-semibold text-secondary">Assign Patient</label>
+                    <select class="form-select form-control-custom" id="patient_id" name="patient_id" required>
+                        <option value="">Select patient profile...</option>
+                        {% for patient in patients %}
+                        <option value="{{ patient.id }}">{{ patient.user.name }} ({{ patient.user.phone }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                {% endif %}
+                
+                <div class="mb-3">
+                    <label for="medicine_name" class="form-label small fw-semibold text-secondary">Medicine Name</label>
+                    <input type="text" class="form-control form-control-custom" id="medicine_name" name="medicine_name" placeholder="e.g. Paracetamol, Lipitor" required>
+                </div>
+                
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label for="dosage" class="form-label small fw-semibold text-secondary">Dosage Quantity</label>
+                        <input type="text" class="form-control form-control-custom" id="dosage" name="dosage" placeholder="e.g. 1 Tablet, 5ml, 2 drops" required>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <label for="frequency" class="form-label small fw-semibold text-secondary">Interval Frequency</label>
+                        <select class="form-select form-control-custom" id="frequency" name="frequency" required>
+                            <option value="Daily">Daily Schedule</option>
+                            <option value="Weekly">Weekly Schedule</option>
+                            <option value="Alternate Days">Alternate Days</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- MULTIPLE TIME SLOTS CHECKBOXES -->
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold text-secondary d-block">Dosage Times (Select all that apply)</label>
+                    <div class="d-flex flex-wrap gap-2 py-2">
+                        <div class="form-check">
+                            <input class="btn-check" type="checkbox" name="times" id="t-morn" value="08:00" checked>
+                            <label class="btn btn-outline-secondary btn-sm px-3" for="t-morn" style="border-radius:20px;">Morning (08:00)</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="btn-check" type="checkbox" name="times" id="t-noon" value="13:00">
+                            <label class="btn btn-outline-secondary btn-sm px-3" for="t-noon" style="border-radius:20px;">Afternoon (13:00)</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="btn-check" type="checkbox" name="times" id="t-eve" value="18:00">
+                            <label class="btn btn-outline-secondary btn-sm px-3" for="t-eve" style="border-radius:20px;">Evening (18:00)</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="btn-check" type="checkbox" name="times" id="t-night" value="21:00">
+                            <label class="btn btn-outline-secondary btn-sm px-3" for="t-night" style="border-radius:20px;">Night (21:00)</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label for="start_date" class="form-label small fw-semibold text-secondary">Start Date</label>
+                        <input type="date" class="form-control form-control-custom" id="start_date" name="start_date" required min="{{ datetime_today_str() }}" value="{{ datetime_today_str() }}">
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <label for="end_date" class="form-label small fw-semibold text-secondary">End Date</label>
+                        <input type="date" class="form-control form-control-custom" id="end_date" name="end_date" required min="{{ datetime_today_str() }}">
+                    </div>
+                </div>
+                
+                <div class="d-flex gap-3">
+                    <button type="submit" class="btn btn-teal px-4" style="background-color: var(--brand-teal); border:none; color:white; border-radius:8px;">
+                        Save Reminder
+                    </button>
+                    <a href="{{ url_for('medicine.index') }}" class="btn btn-outline-secondary px-4" style="border-radius:8px;">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

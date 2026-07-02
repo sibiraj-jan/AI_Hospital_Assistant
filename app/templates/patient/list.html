@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block title %}Patients List{% endblock %}
+{% block page_header %}Patients Database{% endblock %}
+
+{% block content %}
+<div class="row g-4 animate__animated animate__fadeIn">
+    
+    <!-- SEARCH & FILTERS -->
+    <div class="col-12">
+        <div class="glass-card p-4">
+            <form method="GET" action="{{ url_for('patient.index') }}" class="row g-3">
+                <div class="col-md-5">
+                    <label class="form-label small fw-semibold text-secondary">Search Details</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent" style="border-color: var(--card-border); color: var(--text-secondary);"><i class="fas fa-search"></i></span>
+                        <input type="text" class="form-control form-control-custom" name="search" placeholder="Search by name, email, or phone..." value="{{ request.args.get('search', '') }}">
+                    </div>
+                </div>
+                
+                <div class="col-md-3">
+                    <label class="form-label small fw-semibold text-secondary">Blood Group</label>
+                    <select class="form-select form-control-custom" name="blood_group">
+                        <option value="">All Blood Groups</option>
+                        {% for bg in ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'] %}
+                        <option value="{{ bg }}" {% if request.args.get('blood_group') == bg %}selected{% endif %}>{{ bg }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="col-md-2">
+                    <label class="form-label small fw-semibold text-secondary">Chronic Disease</label>
+                    <input type="text" class="form-control form-control-custom" name="disease" placeholder="e.g. Asthma" value="{{ request.args.get('disease', '') }}">
+                </div>
+                
+                <div class="col-md-2 d-flex align-items-end gap-2">
+                    <button type="submit" class="btn btn-teal w-100 py-2" style="background-color: var(--brand-teal); border:none; color:white; border-radius:8px;">
+                        Filter
+                    </button>
+                    <a href="{{ url_for('patient.index') }}" class="btn btn-outline-secondary w-100 py-2" style="border-radius:8px;">Reset</a>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- PATIENTS TABLE -->
+    <div class="col-12">
+        <div class="glass-card p-4">
+            <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+                <h5 class="fw-bold mb-0">Registered Profiles</h5>
+                {% if session.get('role') in ['Super Admin', 'Hospital Admin', 'Receptionist'] %}
+                <a href="{{ url_for('patient.add') }}" class="btn btn-teal px-4" style="background-color: var(--brand-teal); border:none; color:white; border-radius:8px;">
+                    <i class="fas fa-plus me-2"></i>Register New Patient
+                </a>
+                {% endif %}
+            </div>
+            
+            <div class="table-responsive">
+                <table class="custom-table">
+                    <thead>
+                        <tr>
+                            <th>Patient details</th>
+                            <th>Blood Group</th>
+                            <th>BMI</th>
+                            <th>Allergies</th>
+                            <th>Chronic Diseases</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if not patients %}
+                        <tr>
+                            <td colspan="6" class="text-center text-secondary py-4">No patient records match the filter criteria.</td>
+                        </tr>
+                        {% else %}
+                            {% for patient in patients %}
+                            <tr>
+                                <td>
+                                    <div class="fw-bold">{{ patient.user.name }}</div>
+                                    <small class="text-secondary">{{ patient.user.email }} | {{ patient.user.phone }}</small>
+                                </td>
+                                <td class="fw-bold text-teal" style="color:var(--brand-teal);">{{ patient.blood_group or 'N/A' }}</td>
+                                <td>{{ patient.bmi or 'N/A' }}</td>
+                                <td class="text-danger small fw-semibold">{{ patient.allergies or 'None' }}</td>
+                                <td class="text-primary small fw-semibold">{{ patient.chronic_diseases or 'None' }}</td>
+                                <td>
+                                    <div class="d-flex gap-2">
+                                        <a href="{{ url_for('patient.medical_history', id=patient.id) }}" class="btn btn-sm btn-outline-teal" style="border-radius:6px; border-color:var(--brand-teal); color:var(--brand-teal);" title="Medical History">
+                                            <i class="fas fa-file-prescription me-1"></i> Records
+                                        </a>
+                                        <a href="{{ url_for('patient.edit', id=patient.id) }}" class="btn btn-sm btn-outline-secondary" style="border-radius:6px;">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        {% if session.get('role') in ['Super Admin', 'Hospital Admin'] %}
+                                        <form method="POST" action="{{ url_for('patient.delete', id=patient.id) }}" onsubmit="return confirm('Are you sure you want to permanently delete this patient profile and user login?')">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" style="border-radius:6px;">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </form>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- PAGINATION CONTROLS -->
+            {% if pagination and pagination.pages > 1 %}
+            <nav class="d-flex justify-content-center mt-4">
+                <ul class="pagination pagination-teal gap-1">
+                    <li class="page-item {% if not pagination.has_prev %}disabled{% endif %}">
+                        <a class="page-link border-0 rounded-circle" href="{{ url_for('patient.index', page=pagination.prev_num, search=request.args.get('search',''), blood_group=request.args.get('blood_group',''), disease=request.args.get('disease','')) }}" style="color:var(--brand-teal);"><i class="fas fa-chevron-left"></i></a>
+                    </li>
+                    
+                    {% for p in pagination.iter_pages() %}
+                        {% if p %}
+                            <li class="page-item {% if p == pagination.page %}active{% endif %}">
+                                <a class="page-link border-0 rounded-circle" href="{{ url_for('patient.index', page=p, search=request.args.get('search',''), blood_group=request.args.get('blood_group',''), disease=request.args.get('disease','')) }}" style="color: {% if p == pagination.page %}white{% else %}var(--brand-teal){% endif %}; background-color: {% if p == pagination.page %}var(--brand-teal){% else %}transparent{% endif %};">{{ p }}</a>
+                            </li>
+                        {% else %}
+                            <li class="page-item disabled"><span class="page-link border-0 bg-transparent text-secondary">...</span></li>
+                        {% endif %}
+                    {% endfor %}
+                    
+                    <li class="page-item {% if not pagination.has_next %}disabled{% endif %}">
+                        <a class="page-link border-0 rounded-circle" href="{{ url_for('patient.index', page=pagination.next_num, search=request.args.get('search',''), blood_group=request.args.get('blood_group',''), disease=request.args.get('disease','')) }}" style="color:var(--brand-teal);"><i class="fas fa-chevron-right"></i></a>
+                    </li>
+                </ul>
+            </nav>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% block title %}Super Admin Dashboard{% endblock %}
+{% block page_header %}MediCore Administrative Console{% endblock %}
+
+{% block content %}
+<!-- Hidden flag element for dashboard.js to check and initialize charts -->
+<div id="analytics-dashboard-flag" style="display:none;"></div>
+
+<div class="row g-4 animate__animated animate__fadeIn">
+    
+    <!-- STAT CARDS ROW -->
+    <div class="col-md-3">
+        <div class="glass-card p-4 d-flex align-items-center justify-content-between">
+            <div>
+                <div class="stat-card-title">Registered Patients</div>
+                <div class="stat-card-value">{{ stats.total_patients }}</div>
+            </div>
+            <div class="stat-icon bg-blue-light">
+                <i class="fas fa-users-medical"></i>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="glass-card p-4 d-flex align-items-center justify-content-between">
+            <div>
+                <div class="stat-card-title">Medical Specialists</div>
+                <div class="stat-card-value">{{ stats.total_doctors }}</div>
+            </div>
+            <div class="stat-icon bg-teal-light">
+                <i class="fas fa-user-md"></i>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="glass-card p-4 d-flex align-items-center justify-content-between">
+            <div>
+                <div class="stat-card-title">Hospitals Registered</div>
+                <div class="stat-card-value">{{ stats.total_hospitals }}</div>
+            </div>
+            <div class="stat-icon bg-amber-light">
+                <i class="fas fa-hospital"></i>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="glass-card p-4 d-flex align-items-center justify-content-between">
+            <div>
+                <div class="stat-card-title">Paramedic Vehicles</div>
+                <div class="stat-card-value">{{ stats.total_ambulances }}</div>
+            </div>
+            <div class="stat-icon bg-red-light">
+                <i class="fas fa-truck-medical"></i>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="glass-card p-4 d-flex align-items-center justify-content-between">
+            <div>
+                <div class="stat-card-title">Gross Platform Revenue</div>
+                <div class="stat-card-value text-teal" style="color:var(--brand-teal);">₹{{ stats.total_revenue }}</div>
+            </div>
+            <div class="stat-icon bg-teal-light">
+                <i class="fas fa-sack-dollar"></i>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="glass-card p-4 d-flex align-items-center justify-content-between">
+            <div>
+                <div class="stat-card-title">Active Emergency SOS</div>
+                <div class="stat-card-value text-danger">{{ stats.emergency_cases }}</div>
+            </div>
+            <div class="stat-icon bg-red-light">
+                <i class="fas fa-bell"></i>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="glass-card p-4 d-flex align-items-center justify-content-between">
+            <div>
+                <div class="stat-card-title">Active Pill Reminders</div>
+                <div class="stat-card-value">{{ stats.active_medicines }}</div>
+            </div>
+            <div class="stat-icon bg-blue-light">
+                <i class="fas fa-clock"></i>
+            </div>
+        </div>
+    </div>
+    
+    <!-- CHARTS SECTION -->
+    <div class="col-md-6">
+        <div class="glass-card p-4" style="height: 350px;">
+            <h6 class="fw-bold mb-3"><i class="fas fa-chart-line me-2 text-teal"></i>Monthly Patient Growth</h6>
+            <div style="height:260px;">
+                <canvas id="patientsChart"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="glass-card p-4" style="height: 350px;">
+            <h6 class="fw-bold mb-3"><i class="fas fa-chart-pie me-2 text-blue"></i>Disease Analytics Distribution</h6>
+            <div style="height:260px;">
+                <canvas id="diseaseChart"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="glass-card p-4" style="height: 350px;">
+            <h6 class="fw-bold mb-3"><i class="fas fa-chart-bar me-2 text-amber"></i>Appointment Confirmations Statistics</h6>
+            <div style="height:260px;">
+                <canvas id="appointmentChart"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="glass-card p-4" style="height: 350px;">
+            <h6 class="fw-bold mb-3"><i class="fas fa-sack-dollar me-2 text-teal"></i>Gross Platform Earnings Growth</h6>
+            <div style="height:260px;">
+                <canvas id="revenueChart"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="glass-card p-4" style="height: 350px;">
+            <h6 class="fw-bold mb-3"><i class="fas fa-truck-medical me-2 text-danger"></i>Emergency Ambulance Requests Status</h6>
+            <div style="height:260px;">
+                <canvas id="ambulanceChart"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="glass-card p-4" style="height: 350px;">
+            <h6 class="fw-bold mb-3"><i class="fas fa-brain me-2 text-primary"></i>AI Diagnosis Severity Analytics</h6>
+            <div style="height:260px;">
+                <canvas id="severityChart"></canvas>
+            </div>
+        </div>
+    </div>
+    
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Medical History - {{ patient.user.name }}{% endblock %}
+{% block page_header %}Clinical Health Charts{% endblock %}
+
+{% block content %}
+<div class="row g-4 animate__animated animate__fadeIn">
+    
+    <!-- PATIENT INFO HEADER -->
+    <div class="col-12">
+        <div class="glass-card p-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <h4 class="fw-bold mb-1">{{ patient.user.name }}</h4>
+                <p class="text-secondary small mb-0">Blood Group: <strong class="text-teal" style="color:var(--brand-teal);">{{ patient.blood_group or 'N/A' }}</strong> | BMI: <strong>{{ patient.bmi or 'N/A' }}</strong> | Phone: {{ patient.user.phone }}</p>
+            </div>
+            
+            <a href="{{ url_for('patient.export_pdf', id=patient.id) }}" class="btn btn-teal px-4" style="background-color: var(--brand-teal); border:none; color:white; border-radius:8px;">
+                <i class="fas fa-file-pdf me-2"></i>Export Entire Health Chart (PDF)
+            </a>
+        </div>
+    </div>
+    
+    <!-- SYSTEM DIAGNOSES SCAN CARDS -->
+    <div class="col-md-7">
+        <div class="glass-card p-4 h-100">
+            <h5 class="fw-bold mb-4"><i class="fas fa-brain me-2 text-teal"></i>AI Diagnostic Scan Logs</h5>
+            
+            {% if not diagnoses %}
+            <div class="text-center py-5 text-secondary">
+                <i class="fas fa-microscope fa-2x mb-3 text-secondary"></i>
+                <p class="mb-0 small">No AI diagnoses records found for this patient.</p>
+            </div>
+            {% else %}
+                <div class="d-flex flex-column gap-3">
+                    {% for diag in diagnoses %}
+                    <div class="p-3 rounded border" style="border-color: var(--card-border); background-color: var(--hover-bg);">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <div>
+                                <strong class="text-primary fs-5">{{ diag.predicted_disease }}</strong>
+                                <small class="text-secondary d-block mt-1">Scanned on: {{ diag.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
+                            </div>
+                            
+                            <div class="text-end">
+                                <span class="badge {{ 'bg-danger' if diag.severity == 'High' else ('bg-warning' if diag.severity == 'Medium' else 'bg-success') }} px-2 py-1 small">
+                                    {{ diag.severity }} Risk
+                                </span>
+                                <small class="text-secondary d-block mt-1">Conf: {{ (diag.confidence_score * 100) | round(1) }}%</small>
+                            </div>
+                        </div>
+                        
+                        <p class="small text-secondary mb-2"><strong>Symptoms Logged:</strong> {{ diag.symptoms }}</p>
+                        <p class="small text-secondary mb-2"><strong>Medicines:</strong> {{ diag.suggested_medicines or 'Supportive Care' }}</p>
+                        <p class="small text-secondary mb-3"><strong>Care Advice:</strong> {{ diag.lifestyle_advice }}</p>
+                        
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="small text-primary"><i class="fas fa-hospital me-1"></i>Dept: {{ diag.recommended_dept }}</span>
+                            <a href="{{ url_for('ai.export_diagnosis_pdf', log_id=diag.id) }}" class="btn btn-sm btn-outline-secondary" style="border-radius:6px;">
+                                <i class="fas fa-download me-1"></i>PDF
+                            </a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- APPOINTMENTS LOGS -->
+    <div class="col-md-5">
+        <div class="glass-card p-4 h-100">
+            <h5 class="fw-bold mb-4"><i class="fas fa-calendar-check me-2 text-blue"></i>Doctor Consultation Logs</h5>
+            
+            {% if not appointments %}
+            <div class="text-center py-5 text-secondary">
+                <i class="fas fa-user-md fa-2x mb-3 text-secondary"></i>
+                <p class="mb-0 small">No doctor consultations recorded.</p>
+            </div>
+            {% else %}
+                <div class="d-flex flex-column gap-3">
+                    {% for appt in appointments %}
+                    <div class="p-3 rounded border" style="border-color: var(--card-border); background-color: var(--hover-bg);">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <div>
+                                <strong class="text-primary">{{ appt.doctor.user.name }}</strong>
+                                <small class="text-secondary d-block">{{ appt.doctor.specialization }}</small>
+                            </div>
+                            <span class="badge {{ 'bg-success' if appt.status == 'Completed' else 'bg-primary' }} px-2 py-1">
+                                {{ appt.status }}
+                            </span>
+                        </div>
+                        
+                        <div class="small text-secondary mb-2">
+                            <i class="fas fa-clock me-1"></i> {{ appt.appointment_date.strftime('%Y-%m-%d') }} | {{ appt.time_slot }}
+                        </div>
+                        
+                        {% if appt.review %}
+                        <div class="mt-2 p-2 rounded" style="background-color: var(--sidebar-bg); border: 1px solid var(--card-border);">
+                            <small class="text-amber fw-semibold"><i class="fas fa-star me-1 text-warning"></i>{{ appt.rating }}/5 Rating</small>
+                            <p class="mb-0 small text-secondary italic">"{{ appt.review }}"</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+    
+</div>
+{% endblock %}
